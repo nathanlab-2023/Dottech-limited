@@ -1,0 +1,284 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMINISTRATOR
+  CONTENT_MANAGER
+  COMMERCIAL
+  PROJECT_MANAGER
+  SUPPORT
+  TRAINING_MANAGER
+  ANALYST
+}
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  SCHEDULED
+  PUBLISHED
+  UNPUBLISHED
+  ARCHIVED
+}
+
+enum LeadStatus {
+  NEW
+  ASSIGNED
+  BEING_QUALIFIED
+  NEEDS_INFORMATION
+  NURTURE
+  DUPLICATE
+  UNQUALIFIED
+  QUALIFIED
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETE
+  ARCHIVED
+}
+
+enum MilestoneStatus {
+  PLANNED
+  IN_PROGRESS
+  BLOCKED
+  COMPLETE
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  RETRYING
+}
+
+model User {
+  id           String      @id @default(cuid())
+  email        String      @unique
+  name         String
+  passwordHash String
+  role         UserRole
+  disabledAt   DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  sessions     Session[]
+  ownedLeads   Lead[]      @relation("LeadOwner")
+  auditLogs    AuditLog[]
+  authored     Content[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, expiresAt])
+}
+
+model Organization {
+  id           String         @id @default(cuid())
+  name         String
+  industry     String?
+  location     String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  contacts     Contact[]
+  enquiries    Enquiry[]
+  consultations Consultation[]
+  leads        Lead[]
+  projects     Project[]
+  @@index([name])
+}
+
+model Contact {
+  id             String         @id @default(cuid())
+  name           String
+  email          String
+  phone          String?
+  organizationId String?
+  organization   Organization?  @relation(fields: [organizationId], references: [id])
+  enquiries      Enquiry[]
+  consultations  Consultation[]
+  leads          Lead[]
+  @@index([email])
+}
+
+model Enquiry {
+  id             String        @id @default(cuid())
+  organizationId String?
+  contactId      String?
+  serviceInterest String
+  message        String
+  source         String?
+  createdAt      DateTime      @default(now())
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  contact        Contact?      @relation(fields: [contactId], references: [id])
+  lead           Lead?
+  @@index([createdAt])
+}
+
+model Consultation {
+  id             String        @id @default(cuid())
+  reference      String        @unique
+  organizationId String?
+  contactId      String?
+  objective      String
+  timing         String?
+  status         LeadStatus     @default(NEW)
+  ownerId        String?
+  createdAt      DateTime       @default(now())
+  organization   Organization?  @relation(fields: [organizationId], references: [id])
+  contact        Contact?       @relation(fields: [contactId], references: [id])
+  @@index([status, createdAt])
+}
+
+model Lead {
+  id             String        @id @default(cuid())
+  organizationId String?
+  contactId      String?
+  enquiryId      String?       @unique
+  serviceInterest String
+  status         LeadStatus    @default(NEW)
+  ownerId        String?
+  followUpAt     DateTime?
+  source         String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  contact        Contact?      @relation(fields: [contactId], references: [id])
+  enquiry        Enquiry?      @relation(fields: [enquiryId], references: [id])
+  owner          User?         @relation("LeadOwner", fields: [ownerId], references: [id])
+  activities     Activity[]
+  @@index([status, ownerId, createdAt])
+}
+
+model Content {
+  id          String        @id @default(cuid())
+  type        String
+  title       String
+  slug        String        @unique
+  body        Json?
+  status      ContentStatus @default(DRAFT)
+  version     Int           @default(1)
+  authorId    String
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  author      User          @relation(fields: [authorId], references: [id])
+  versions    ContentVersion[]
+  @@index([type, status])
+}
+
+model ContentVersion {
+  id        String   @id @default(cuid())
+  contentId String
+  version   Int
+  body      Json
+  createdAt DateTime @default(now())
+  content   Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  @@unique([contentId, version])
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  leadId    String
+  actorId   String?
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  @@index([leadId, createdAt])
+}
+
+model Project {
+  id             String        @id @default(cuid())
+  name           String
+  organizationId String?
+  status         ProjectStatus @default(PLANNING)
+  visibility     String        @default("INTERNAL")
+  progress       Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  milestones     ProjectMilestone[]
+}
+
+model ProjectMilestone {
+  id          String          @id @default(cuid())
+  projectId   String
+  title       String
+  status      MilestoneStatus  @default(PLANNED)
+  dueAt       DateTime?
+  completedAt DateTime?
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  @@index([projectId, status])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String?
+  outcome    String
+  reason     String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation(fields: [actorId], references: [id])
+  @@index([targetType, targetId, createdAt])
+}
+
+model NotificationTemplate {
+  id        String         @id @default(cuid())
+  key       String         @unique
+  name      String
+  subject   String
+  body      String
+  active    Boolean        @default(true)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  notifications Notification[]
+}
+
+model Notification {
+  id           String               @id @default(cuid())
+  templateId   String?
+  event        String
+  recipient    String
+  subject      String
+  body         String
+  status       NotificationStatus   @default(PENDING)
+  attempts     Int                  @default(0)
+  lastError    String?
+  sentAt       DateTime?
+  nextAttemptAt DateTime?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  template     NotificationTemplate? @relation(fields: [templateId], references: [id])
+  @@index([status, nextAttemptAt])
+  @@index([event, createdAt])
+}
+
+model AnalyticsEvent {
+  id         String   @id @default(cuid())
+  name       String
+  path       String?
+  source     String?
+  sessionKey String?
+  metadata   Json?
+  occurredAt DateTime @default(now())
+  @@index([name, occurredAt])
+  @@index([path, occurredAt])
+}

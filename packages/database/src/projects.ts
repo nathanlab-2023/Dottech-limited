@@ -1,0 +1,31 @@
+import { getDatabase } from './index';
+
+export async function listProjects({ search, page = 1, pageSize = 50 }: { search?: string; page?: number; pageSize?: number }) {
+  const database = getDatabase();
+  const where = search ? { OR: [{ name: { contains: search, mode: 'insensitive' as const } }, { organization: { name: { contains: search, mode: 'insensitive' as const } } }] } : {};
+  const [items, total] = await Promise.all([database.project.findMany({ where, include: { organization: true, milestones: { orderBy: { dueAt: 'asc' } } }, orderBy: { updatedAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize }), database.project.count({ where })]);
+  return { items: items.map((project) => ({ ...project, progress: project.milestones.length ? Math.round((project.milestones.filter((milestone) => milestone.status === 'COMPLETE').length / project.milestones.length) * 100) : project.progress })), total, page, pageSize };
+}
+
+export async function getProject(id: string) {
+  const database = getDatabase();
+  const project = await database.project.findUnique({ where: { id }, include: { organization: true, milestones: { orderBy: { dueAt: 'asc' } } } });
+  if (!project) return null;
+  const progress = project.milestones.length ? Math.round((project.milestones.filter((milestone) => milestone.status === 'COMPLETE').length / project.milestones.length) * 100) : project.progress;
+  return { ...project, progress };
+}
+
+export async function updateMilestone({ id, status, actorId, reason }: { id: string; status: 'PLANNED' | 'IN_PROGRESS' | 'BLOCKED' | 'COMPLETE'; actorId: string; reason?: string }) {
+  const database = getDatabase();
+  return database.$transaction(async (transaction) => {
+    const current = await transaction.projectMilestone.findUnique({ where: { id } });
+    if (!current) throw new Error('Milestone not found.');
+    const completedAt = status === 'COMPLETE' ? new Date() : null;
+    const milestone = await transaction.projectMilestone.update({ where: { id }, data: { status, completedAt } });
+    const milestones = await transaction.projectMilestone.findMany({ where: { projectId: current.projectId } });
+    const progress = milestones.length ? Math.round((milestones.filter((item) => item.status === 'COMPLETE').length / milestones.length) * 100) : 0;
+    await transaction.project.update({ where: { id: current.projectId }, data: { progress } });
+    await transaction.auditLog.create({ data: { actorId, action: 'PROJECT_MILESTONE_UPDATED', targetType: 'ProjectMilestone', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: status, projectId: current.projectId, progress } } });
+    return { milestone, progress };
+  });
+}

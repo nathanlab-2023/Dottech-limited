@@ -1,0 +1,287 @@
+﻿{
+    "sourceFile":  "figma-file.json",
+    "generatedAt":  "2026-08-18T14:31:14.9583383+03:00",
+    "canvasCount":  3,
+    "canvasNames":  [
+                        "01 Foundations",
+                        "02 Website",
+                        "03 Enterprise"
+                    ],
+    "textNodeCount":  69,
+    "colors":  [
+                   {
+                       "hex":  "#FFFFFF",
+                       "count":  53
+                   },
+                   {
+                       "hex":  "#04E9A3",
+                       "count":  25
+                   },
+                   {
+                       "hex":  "#171919",
+                       "count":  21
+                   },
+                   {
+                       "hex":  "#666B6B",
+                       "count":  12
+                   },
+                   {
+                       "hex":  "#212626",
+                       "count":  6
+                   },
+                   {
+                       "hex":  "#BFC4C4",
+                       "count":  6
+                   },
+                   {
+                       "hex":  "#525757",
+                       "count":  1
+                   },
+                   {
+                       "hex":  "#EDEDED",
+                       "count":  1
+                   },
+                   {
+                       "hex":  "#0D0F0F",
+                       "count":  1
+                   },
+                   {
+                       "hex":  "#04BA78",
+                       "count":  1
+                   },
+                   {
+                       "hex":  "#F2F2F2",
+                       "count":  1
+                   },
+                   {
+                       "hex":  "#D1D6D6",
+                       "count":  1
+                   }
+               ],
+    "typeStyles":  [
+                       {
+                           "fontFamily":  "Inter",
+                           "fontSize":  13.0,
+                           "fontWeight":  400,
+                           "examples":  25
+                       },
+                       {
+                           "fontFamily":  "Inter",
+                           "fontSize":  20.0,
+                           "fontWeight":  400,
+                           "examples":  12
+                       },
+                       {
+                           "fontFamily":  "Inter",
+                           "fontSize":  14.0,
+                           "fontWeight":  400,
+                           "examples":  8
+                       },
+                       {
+                           "fontFamily":  "Inter",
+                           "fontSize":  24.0,
+                           "fontWeight":  400,
+                           "examples":  6
+                       },
+                       {
+                           "fontFamily":  "Inter",
+                           "fontSize":  11.0,
+                           "fontWeight":  400,
+                           "examples":  6
+                       },
+                       {
+                           "fontFamily":  "Inter",
+                           "fontSize":  17.0,
+                           "fontWeight":  400,
+                           "examples":  6
+                       },
+                       {
+                           "fontFamily":  "Inter",
+                           "fontSize":  18.0,
+                           "fontWeight":  400,
+                           "examples":  3
+                       },
+                       {
+                           "fontFamily":  "Inter",
+                           "fontSize":  48.0,
+                           "fontWeight":  400,
+                           "examples":  2
+                       },
+                       {
+                           "fontFamily":  "Inter",
+                           "fontSize":  50.0,
+                           "fontWeight":  400,
+                           "examples":  1
+                       }
+                   ],
+    "sampleTextNodes":  [
+                            {
+                                "id":  "10:4",
+                                "name":  "End-to-End Solutions for Modern Organizations",
+                                "characters":  "End-to-End Solutions for Modern Organizations",
+                                "fontFamily":  "Inter",
+                                "fontSize":  48.0,
+                                "fontWeight":  400,
+                                "textAlign":  "LEFT",
+                                "color":  "#FFFFFF",
+                                "x":  80.0,
+                                "y":  96.0,
+                                "width":  1078.0,
+                                "height":  58.0
+                            },
+                            {
+                                "id":  "10:5",
+                                "name":  "Six connected service divisions. One accountable transformation partner.",
+                                "characters":  "Six connected service divisions. One accountable transformation partner.",
+                                "fontFamily":  "Inter",
+                                "fontSize":  18.0,
+                                "fontWeight":  400,
+                                "textAlign":  "LEFT",
+                                "color":  "#D1D6D6",
+                                "x":  80.0,
+                                "y":  166.0,
+                                "width":  623.0,
+                                "height":  22.0
+                            },
+                            {
+                                "id":  "13:3",
+                                "name":  "WHO WE SERVE",
+                                "characters":  "WHO WE SERVE",
+                                "fontFamily":  "Inter",
+                                "fontSize":  14.0,
+                                "fontWeight":  400,
+                                "textAlign":  "LEFT",
+                                "color":  "#04BA78",
+                                "x":  80.0,
+                                "y":  80.0,
+                                "width":  108.0,
+                                "height":  17.0
+                            },
+                            {
+                                "id":  "13:4",
+                                "name":  "Technology shaped around your industry",
+                                "characters":  "Technology shaped around your industry",
+                                "fontFamily":  "Inter",
+                                "fontSize":  48.0,
+                                "fontWeight":  400,
+                                "textAlign":  "LEFT",
+                                "color":  "#171919",
+                                "x":  80.0,
+                                "y":  137.0,
+                                "width":  929.0,
+                                "height":  58.0
+                            },
+                            {
+                                "id":  "13:5",
+                                "name":  "Each industry has unique operational challenges, regulatory requirements, and technology needs. Dot Tech combines multidisciplinary expertise to deliver tailored, integrated solutions.",
+                                "characters":  "Each industry has unique operational challenges, regulatory requirements, and technology needs. Dot Tech combines multidisciplinary expertise to deliver tailored, integrated solutions.",
+                                "fontFamily":  "Inter",
+                                "fontSize":  18.0,
+                                "fontWeight":  400,
+                                "textAlign":  "LEFT",
+                                "color":  "#525757",
+                                "x":  80.0,
+                                "y":  235.0,
+                                "width":  900.0,
+                                "height":  60.0
+                            },
+                            {
+                                "id":  "13:10",
+                                "name":  "Government \u0026 Public Institutions",
+                                "characters":  "Government \u0026 Public Institutions",
+                                "fontFamily":  "Inter",
+                                "fontSize":  20.0,
+                                "fontWeight":  400,
+                                "textAlign":  "LEFT",
+                                "color":  "#171919",
+                                "x":  100.0,
+                                "y":  379.0,
+                                "width":  308.0,
+                                "height":  24.0
+                            },
+                            {
+                                "id":  "13:11",
+                                "name":  "Select to explore sector-specific needs and connected services",
+                                "characters":  "Select to explore sector-specific needs and connected services",
+                                "fontFamily":  "Inter",
+                                "fontSize":  13.0,
+                                "fontWeight":  400,
+                                "textAlign":  "LEFT",
+                                "color":  "#666B6B",
+                                "x":  100.0,
+                                "y":  415.0,
+                                "width":  392.0,
+                                "height":  16.0
+                            },
+                            {
+                                "id":  "13:14",
+                                "name":  "Corporate Organizations",
+                                "characters":  "Corporate Organizations",
+                                "fontFamily":  "Inter",
+                                "fontSize":  20.0,
+                                "fontWeight":  400,
+                                "textAlign":  "LEFT",
+                                "color":  "#171919",
+                                "x":  526.0,
+                                "y":  379.0,
+                                "width":  232.0,
+                                "height":  24.0
+                            },
+                            {
+                                "id":  "13:15",
+                                "name":  "Select to explore sector-specific needs and connected services",
+                                "characters":  "Select to explore sector-specific needs and connected services",
+                                "fontFamily":  "Inter",
+                                "fontSize":  13.0,
+                                "fontWeight":  400,
+                                "textAlign":  "LEFT",
+                                "color":  "#666B6B",
+                                "x":  526.0,
+                                "y":  415.0,
+                                "width":  392.0,
+                                "height":  16.0
+                            },
+                            {
+                                "id":  "13:18",
+                                "name":  "Financial Institutions",
+                                "characters":  "Financial Institutions",
+                                "fontFamily":  "Inter",
+                                "fontSize":  20.0,
+                                "fontWeight":  400,
+                                "textAlign":  "LEFT",
+                                "color":  "#171919",
+                                "x":  952.0,
+                                "y":  379.0,
+                                "width":  194.0,
+                                "height":  24.0
+                            },
+                            {
+                                "id":  "13:19",
+                                "name":  "Select to explore sector-specific needs and connected services",
+                                "characters":  "Select to explore sector-specific needs and connected services",
+                                "fontFamily":  "Inter",
+                                "fontSize":  13.0,
+                                "fontWeight":  400,
+                                "textAlign":  "LEFT",
+                                "color":  "#666B6B",
+                                "x":  952.0,
+                                "y":  415.0,
+                                "width":  392.0,
+                                "height":  16.0
+                            },
+                            {
+                                "id":  "13:23",
+                                "name":  "Educational Institutions",
+                                "characters":  "Educational Institutions",
+                                "fontFamily":  "Inter",
+                                "fontSize":  20.0,
+                                "fontWeight":  400,
+                                "textAlign":  "LEFT",
+                                "color":  "#171919",
+                                "x":  100.0,
+                                "y":  550.0,
+                                "width":  221.0,
+                                "height":  24.0
+                            }
+                        ]
+}

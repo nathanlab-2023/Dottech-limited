@@ -1,0 +1,11 @@
+import { PrismaClient } from '@prisma/client';
+export declare function getDatabase(): PrismaClient<import("@prisma/client").Prisma.PrismaClientOptions, never, import("@prisma/client/runtime/client").DefaultArgs>;
+export { PrismaClient };
+export * from './workflows';
+export * from './auth';
+export * from './intake';
+export * from './users';
+export * from './crm';
+export * from './projects';
+export * from './notifications';
+export * from './analytics';

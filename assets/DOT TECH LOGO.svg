@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 656.17 751.5">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+        font-family: Orbitron-Medium, Orbitron;
+        font-size: 10.03px;
+        font-weight: 500;
+      }
+
+      .cls-2 {
+        letter-spacing: .03em;
+      }
+
+      .cls-3 {
+        letter-spacing: 0em;
+      }
+
+      .cls-4 {
+        letter-spacing: .01em;
+      }
+
+      .cls-5 {
+        letter-spacing: 0em;
+      }
+
+      .cls-6 {
+        letter-spacing: .02em;
+      }
+
+      .cls-7 {
+        letter-spacing: 0em;
+      }
+
+      .cls-8 {
+        letter-spacing: .02em;
+      }
+
+      .cls-9 {
+        letter-spacing: .03em;
+      }
+
+      .cls-10 {
+        letter-spacing: .03em;
+      }
+
+      .cls-11 {
+        letter-spacing: .01em;
+      }
+
+      .cls-12 {
+        stroke-width: 0px;
+      }
+
+      .cls-12, .cls-13 {
+        fill: #05c686;
+      }
+
+      .cls-14 {
+        letter-spacing: 0em;
+      }
+
+      .cls-13 {
+        font-family: Westland-Regular, Westland;
+        font-size: 28.35px;
+      }
+
+      .cls-15 {
+        letter-spacing: .01em;
+      }
+
+      .cls-16 {
+        letter-spacing: .02em;
+      }
+    </style>
+  </defs>
+  <g>
+    <circle class="cls-12" cx="428.35" cy="376.53" r="6.37"/>
+    <circle class="cls-12" cx="428.35" cy="396.25" r="7.44"/>
+    <g>
+      <path class="cls-12" d="M428.35,365.86c-5.53,0-10.04,4.42-10.16,9.92,0,.08,0,.16,0,.25v.02c-.02,1.15-.26,2.25-.67,3.27h-12.97v-11.83c1.28-.66,2.73-1.03,4.27-1.03h0c5.53,0,10.04-4.42,10.16-9.92h0v-.04c0-.07,0-.15,0-.22.03-1.55.44-3,1.14-4.27h16.44c.7,1.27,1.1,2.73,1.14,4.27,0,.07,0,.15,0,.23v.02c.12,5.51,4.63,9.93,10.16,9.93h0c1.4,0,2.73.31,3.93.86v12.01h-12.62c-.41-1.01-.65-2.12-.67-3.27h0c0-.1,0-.18,0-.26-.13-5.5-4.63-9.92-10.16-9.92Z"/>
+      <path class="cls-12" d="M447.88,385.18c-3.93,0-7.3-2.43-8.69-5.87-.41-1.01-.65-2.12-.67-3.27h0c0-.1,0-.18,0-.26.02-5.16,4.21-9.34,9.37-9.34h0c1.4,0,2.73.31,3.93.86,3.21,1.49,5.44,4.74,5.44,8.51,0,5.18-4.2,9.37-9.37,9.37Z"/>
+      <path class="cls-12" d="M408.82,385.19c-5.17,0-9.37-4.2-9.37-9.37,0-3.63,2.07-6.78,5.09-8.34,1.28-.66,2.73-1.03,4.27-1.03h0c5.16,0,9.35,4.18,9.37,9.33,0,.08,0,.16,0,.25v.02c-.02,1.15-.26,2.25-.67,3.27-1.38,3.44-4.75,5.88-8.7,5.88Z"/>
+      <path class="cls-12" d="M428.35,365.86c-5.16,0-9.35-4.18-9.37-9.33h0v-.04c0-.07,0-.15,0-.22.03-1.55.44-3,1.14-4.27,1.59-2.9,4.67-4.87,8.22-4.87s6.63,1.97,8.22,4.87c.7,1.27,1.1,2.73,1.14,4.27,0,.07,0,.15,0,.23v.02c-.01,5.17-4.2,9.35-9.37,9.35Z"/>
+    </g>
+  </g>
+  <text class="cls-13" transform="translate(468.47 376.5)"><tspan x="0" y="0">Dot</tspan><tspan x="77.19" y="0"> </tspan><tspan x="85.24" y="0">Tech</tspan></text>
+  <text class="cls-1" transform="translate(467.93 393.72)"><tspan class="cls-9" x="0" y="0">O</tspan><tspan class="cls-4" x="8.56" y="0">n</tspan><tspan class="cls-9" x="15.68" y="0">e P</tspan><tspan class="cls-15" x="34.21" y="0">a</tspan><tspan class="cls-6" x="41.29" y="0">rt</tspan><tspan class="cls-4" x="51.24" y="0">n</tspan><tspan class="cls-8" x="58.37" y="0">e</tspan><tspan class="cls-11" x="65.5" y="0">r</tspan><tspan class="cls-9" x="70.8" y="0">. Co</tspan><tspan class="cls-3" x="92.12" y="0">m</tspan><tspan class="cls-6" x="101.97" y="0">p</tspan><tspan class="cls-8" x="108.88" y="0">l</tspan><tspan class="cls-9" x="112.23" y="0">ete S</tspan><tspan class="cls-14" x="142.8" y="0">o</tspan><tspan class="cls-2" x="149.76" y="0">l</tspan><tspan class="cls-5" x="153.21" y="0">u</tspan><tspan class="cls-10" x="160.24" y="0">t</tspan><tspan class="cls-9" x="164.79" y="0">i</tspan><tspan class="cls-7" x="167.2" y="0">o</tspan><tspan class="cls-16" x="174.19" y="0">n</tspan><tspan class="cls-6" x="181.36" y="0">s</tspan></text>
+</svg>

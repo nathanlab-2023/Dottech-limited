@@ -1,0 +1,107 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { Button } from '@dottech/ui/button';
+
+const navItems = [
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
+  { href: '/services', label: 'Services' },
+  { href: '/solutions', label: 'Solutions' },
+  { href: '/industries', label: 'Industries' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/insights', label: 'Insights' },
+  { href: '/resources', label: 'Resources' },
+  { href: '/contact', label: 'Contact' },
+];
+
+export function MarketingHeader() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) setIsOpen(false);
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-dot-charcoal/70 shadow-[0_18px_70px_rgba(0,0,0,0.22)] backdrop-blur-2xl">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3 md:px-10 lg:px-12">
+        <Link href="/" className="group flex min-w-[150px] shrink-0 items-center gap-3 transition duration-300" aria-label="Dot Tech home">
+          <img
+            src="/brand/dot-tech-logo.svg"
+            alt="Dot Tech, One Partner. Complete Solutions"
+            className="h-14 w-auto max-w-[190px] origin-left object-contain transition duration-300 group-hover:drop-shadow-[0_0_18px_rgba(5,232,163,0.35)] sm:h-16 lg:h-[72px] lg:max-w-[230px]"
+          />
+        </Link>
+
+        <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 rounded-full border border-white/10 bg-white/[0.035] p-1 text-sm text-white/68 shadow-inner shadow-white/[0.03] lg:flex">
+          {navItems.map((item) => (
+            <Link key={item.href} href={item.href} className="relative rounded-full px-3 py-2 transition duration-300 hover:bg-dot-green/10 hover:text-white hover:shadow-[0_0_22px_rgba(5,232,163,0.12)]">
+              <span>{item.label}</span>
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-3">
+          <Link href="/request-a-consultation" className="hidden shrink-0 xl:block">
+            <Button className="shadow-[0_0_28px_rgba(5,232,163,0.22)]">Request a consultation</Button>
+          </Link>
+
+          <button
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded={isOpen}
+            onClick={() => setIsOpen((open) => !open)}
+            className="relative grid h-11 w-11 place-items-center rounded-full border border-dot-green/40 bg-dot-green/10 text-dot-green shadow-[0_0_20px_rgba(5,232,163,0.2)] transition hover:border-dot-green/60 hover:bg-dot-green/15 lg:hidden"
+          >
+            <span className="relative block h-4 w-5">
+              <span
+                className={`absolute left-0 top-1 h-0.5 w-5 rounded-full bg-current transition-all ${isOpen ? 'top-1.5 rotate-45' : 'top-0 rotate-0'}`}
+              />
+              <span
+                className={`absolute left-0 top-1.5 h-0.5 w-5 rounded-full bg-current transition-all ${isOpen ? 'opacity-0' : 'opacity-100'}`}
+              />
+              <span
+                className={`absolute left-0 top-3 h-0.5 w-5 rounded-full bg-current transition-all ${isOpen ? 'top-1.5 -rotate-45' : 'top-2 rotate-0'}`}
+              />
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div
+        className={`overflow-hidden transition-all duration-300 lg:hidden ${isOpen ? 'max-h-[34rem] opacity-100' : 'max-h-0 opacity-0'}`}
+      >
+        <div className="mx-4 mb-4 rounded-dot-lg border border-white/10 bg-dot-charcoal/95 p-3 shadow-[0_24px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+          <nav className="grid gap-1" aria-label="Mobile navigation">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setIsOpen(false)}
+                className="rounded-dot-sm px-4 py-3 text-sm text-white/75 transition hover:bg-dot-green/10 hover:text-white"
+              >
+                {item.label}
+              </Link>
+            ))}
+            <Link
+              href="/request-a-consultation"
+              onClick={() => setIsOpen(false)}
+              className="mt-2 rounded-dot-sm bg-dot-green px-4 py-3 text-center text-sm font-semibold text-dot-charcoal"
+            >
+              Request a consultation
+            </Link>
+          </nav>
+        </div>
+      </div>
+    </header>
+  );
+}

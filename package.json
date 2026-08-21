@@ -1,0 +1,25 @@
+{
+  "name": "dottech-platform",
+  "private": true,
+  "version": "0.0.0",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=10.0.0"
+  },
+  "packageManager": "pnpm@11.20.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "test:contracts": "pnpm --filter @dottech/api test:contracts",
+    "type-check": "turbo run type-check",
+    "figma:file": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/figma-file.ps1",
+    "figma:extract": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/extract-figma-design.ps1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "turbo": "^2.1.3",
+    "typescript": "^5.6.3"
+  }
+}

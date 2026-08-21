@@ -1,0 +1,91 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://api.dottechlimited.com
+        NEXT_PUBLIC_ADMIN_URL: https://dashboard.dottechlimited.com
+    container_name: dottech-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: https://api.dottechlimited.com
+      NEXT_PUBLIC_ADMIN_URL: https://dashboard.dottechlimited.com
+    expose: ["3000"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.dottech-web.rule=Host(`dottechlimited.com`)
+      - traefik.http.routers.dottech-web.entrypoints=websecure
+      - traefik.http.routers.dottech-web.tls.certresolver=letsencrypt
+      - traefik.http.services.dottech-web.loadbalancer.server.port=3000
+    networks: [dottech, proxy]
+
+  admin:
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: https://api.dottechlimited.com
+    container_name: dottech-admin
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      NEXT_PUBLIC_API_URL: https://api.dottechlimited.com
+    expose: ["3001"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.dottech-admin.rule=Host(`dashboard.dottechlimited.com`)
+      - traefik.http.routers.dottech-admin.entrypoints=websecure
+      - traefik.http.routers.dottech-admin.tls.certresolver=letsencrypt
+      - traefik.http.services.dottech-admin.loadbalancer.server.port=3001
+    networks: [dottech, proxy]
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: dottech-api
+    restart: unless-stopped
+    command: ["sh", "-lc", "cd /app/apps/api && PORT=${PORT:-4000} node --require tsx/cjs src/index.ts"]
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      CORS_ORIGIN: https://dashboard.dottechlimited.com
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/dottech
+    expose: ["4000"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.dottech-api.rule=Host(`api.dottechlimited.com`)
+      - traefik.http.routers.dottech-api.entrypoints=websecure
+      - traefik.http.routers.dottech-api.tls.certresolver=letsencrypt
+      - traefik.http.services.dottech-api.loadbalancer.server.port=4000
+    depends_on: [postgres]
+    networks: [dottech, proxy]
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: dottech-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dottech
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    expose: ["5432"]
+    networks: [dottech]
+
+volumes:
+  postgres_data:
+
+networks:
+  dottech:
+    driver: bridge
+  proxy:
+    external: true

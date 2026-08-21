@@ -1,0 +1,15 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  '@parcel/watcher': true
+  '@prisma/engines': true
+  '@swc/core': true
+  aws-crt: true
+  bcrypt: true
+  canvas: true
+  esbuild: true
+  msw: true
+  prisma: true
+  protobufjs: true
+  unrs-resolver: true

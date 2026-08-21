@@ -1,0 +1,17 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
+import { AdminTable, type AdminColumn } from '../../components/admin-table';
+import { QueueToolbar } from '../../components/queue-toolbar';
+import { StatusBadge } from '../../components/status-badge';
+
+type Project = { id: string; name: string; organization: string; status: string; visibility: string; progress: number; milestones: number; updated: string };
+
+export default function AdminProjectsPage() {
+  const [items, setItems] = useState<Project[]>([]); const [search, setSearch] = useState(''); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
+  useEffect(() => { fetch('/api/projects').then(async (response) => { const payload = await response.json(); if (!response.ok) throw new Error(payload.error ?? 'Unable to load projects.'); return payload; }).then((payload) => setItems(payload.items.map((item: { id: string; name: string; organization?: { name?: string }; status: string; visibility: string; progress: number; milestones: unknown[]; updatedAt: string }) => ({ id: item.id, name: item.name, organization: item.organization?.name ?? 'Unlinked organization', status: item.status.replaceAll('_', ' '), visibility: item.visibility, progress: item.progress, milestones: item.milestones.length, updated: new Date(item.updatedAt).toLocaleDateString() })))).catch((reason) => setError(reason instanceof Error ? reason.message : 'Unable to load projects.')).finally(() => setLoading(false)); }, []);
+  const filtered = useMemo(() => items.filter((item) => `${item.name} ${item.organization} ${item.status}`.toLowerCase().includes(search.toLowerCase())), [items, search]);
+  const columns: AdminColumn<Project>[] = [{ key: 'project', label: 'Project', render: (item) => <div><Link href={`/projects/${item.id}`} className="font-medium text-white hover:text-dot-green">{item.name}</Link><p className="mt-1 text-xs text-white/35">{item.organization}</p></div> }, { key: 'status', label: 'Status', render: (item) => <StatusBadge status={item.status} /> }, { key: 'progress', label: 'Progress', render: (item) => <div className="min-w-28"><div className="flex justify-between text-xs"><span>{item.progress}%</span><span className="text-white/30">{item.milestones} milestones</span></div><div className="mt-2 h-1.5 rounded-full bg-white/10"><div className="h-full rounded-full bg-dot-green" style={{ width: `${item.progress}%` }} /></div></div> }, { key: 'visibility', label: 'Visibility', render: (item) => item.visibility }, { key: 'updated', label: 'Updated', render: (item) => item.updated }];
+  return <div className="mx-auto max-w-[1480px]"><p className="text-xs uppercase tracking-[0.28em] text-dot-green">Delivery operations</p><h1 className="mt-3 font-dot-brand text-4xl text-white sm:text-5xl">Projects</h1><p className="mt-3 max-w-2xl text-base leading-7 text-white/55">Track delivery health, milestones and the approved public story behind each engagement.</p>{error && <div className="mt-6 rounded-[14px] border border-amber-300/20 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">{error}</div>}<div className="mt-8"><QueueToolbar search={search} onSearch={setSearch} filter="All projects" onFilter={() => undefined} filterOptions={['All projects']} /><div className="mt-4">{loading ? <div className="rounded-[18px] border border-white/10 p-12 text-center text-sm text-white/40">Loading projects...</div> : <AdminTable columns={columns} rows={filtered} />}</div></div></div>;
+}

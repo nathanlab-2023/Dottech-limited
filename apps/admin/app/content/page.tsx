@@ -1,0 +1,30 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
+import { AdminTable, type AdminColumn } from '../../components/admin-table';
+import { QueueToolbar } from '../../components/queue-toolbar';
+import { StatusBadge } from '../../components/status-badge';
+
+type ContentRecord = { id: string; title: string; type: string; author: string; updated: string; status: string };
+export default function AdminContentPage() {
+  const [records, setRecords] = useState<ContentRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('All statuses');
+  const [actionBusy, setActionBusy] = useState(false);
+  useEffect(() => { fetch('/api/content').then(async (response) => { const payload = await response.json(); if (!response.ok) throw new Error(payload.error ?? 'Unable to load content.'); return payload; }).then((payload) => setRecords(payload.items.map((record: { id: string; title: string; type: string; author?: { name?: string }; updatedAt: string; status: string }) => ({ id: record.id, title: record.title, type: record.type, author: record.author?.name ?? 'Unknown author', updated: new Date(record.updatedAt).toLocaleDateString(), status: record.status.replaceAll('_', ' ').replace(/\b\w/g, (letter: string) => letter.toUpperCase()) })))).catch((reason) => setError(reason instanceof Error ? reason.message : 'Unable to load content.')).finally(() => setLoading(false)); }, []);
+  const filtered = useMemo(() => records.filter((record) => `${record.title} ${record.type} ${record.id}`.toLowerCase().includes(search.toLowerCase()) && (filter === 'All statuses' || record.status === filter)), [filter, records, search]);
+  const transition = async (record: ContentRecord, to: string) => { setActionBusy(true); setError(''); const response = await fetch('/api/workflows/content/transition', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: record.id, from: record.status.toUpperCase().replaceAll(' ', '_'), to }) }); const payload = await response.json(); if (!response.ok) { setError(payload.error ?? 'Content transition failed.'); } else { setRecords((current) => current.map((item) => item.id === record.id ? { ...item, status: to.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase()) } : item)); } setActionBusy(false); };
+  const publishFirst = async () => { const approved = records.filter((record) => record.status === 'Approved'); for (const record of approved) await transition(record, 'PUBLISHED'); };
+  const columns: AdminColumn<ContentRecord>[] = [
+    { key: 'content', label: 'Content', render: (record) => <div><Link href={`/content/${record.id}`} className="font-medium text-white transition hover:text-dot-green">{record.title}</Link><p className="mt-1 text-xs text-white/35">{record.id}</p></div> },
+    { key: 'type', label: 'Type', render: (record) => <span className="text-dot-green">{record.type}</span> },
+    { key: 'author', label: 'Owner', render: (record) => record.author },
+    { key: 'updated', label: 'Last updated', render: (record) => record.updated },
+    { key: 'status', label: 'Lifecycle', render: (record) => <StatusBadge status={record.status} /> },
+    { key: 'action', label: 'Action', render: (record) => <button type="button" disabled={actionBusy} onClick={() => transition(record, record.status === 'In Review' ? 'APPROVED' : record.status === 'Approved' ? 'PUBLISHED' : record.status.toUpperCase().replaceAll(' ', '_'))} className="text-sm text-dot-green transition hover:text-white disabled:opacity-40">{record.status === 'In Review' ? 'Approve' : record.status === 'Approved' ? 'Publish' : 'Open'} →</button> },
+  ];
+  return <div className="mx-auto max-w-[1480px]"><div className="flex flex-col justify-between gap-5 md:flex-row md:items-end"><div><p className="text-xs uppercase tracking-[0.28em] text-dot-green">Content operations</p><h1 className="mt-3 font-dot-brand text-4xl text-white sm:text-5xl">Content library</h1><p className="mt-3 max-w-2xl text-base leading-7 text-white/55">Create, review and publish the approved public story without developer intervention.</p></div><button type="button" className="w-fit rounded-[12px] bg-dot-green px-5 py-3 text-sm font-semibold text-[#111313]">Create content</button></div>{error && <div className="mt-6 rounded-[14px] border border-amber-300/20 bg-amber-300/10 px-4 py-3 text-sm text-amber-100">{error}</div>}<div className="mt-8 grid gap-3 sm:grid-cols-4">{[['All content', records.length], ['In review', records.filter((record) => record.status === 'In Review').length], ['Published', records.filter((record) => record.status === 'Published').length], ['Drafts', records.filter((record) => record.status === 'Draft').length]].map(([label, value]) => <div key={label} className="rounded-[16px] border border-white/10 bg-white/[0.03] p-4"><p className="text-xs uppercase tracking-[0.16em] text-white/40">{label}</p><p className="mt-3 text-2xl font-semibold text-white">{value}</p></div>)}</div><div className="mt-8"><QueueToolbar search={search} onSearch={setSearch} filter={filter} onFilter={setFilter} filterOptions={['All statuses', 'Draft', 'In Review', 'Approved', 'Published', 'Changes Requested']} /><div className="mt-4">{loading ? <div className="rounded-[18px] border border-white/10 p-12 text-center text-sm text-white/40">Loading persisted content...</div> : <AdminTable columns={columns} rows={filtered} />}</div><div className="mt-4 flex items-center justify-between rounded-[16px] border border-dot-green/20 bg-dot-green/[0.05] px-5 py-4"><p className="text-sm text-white/65">Approved content is ready to move into the public experience.</p><button type="button" onClick={publishFirst} className="text-sm font-semibold text-dot-green transition hover:text-white">Publish approved →</button></div></div></div>;
+}

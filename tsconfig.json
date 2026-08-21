@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "declaration": false,
+    "paths": {
+      "@/*": ["./apps/web/*"],
+      "@dottech/ui": ["./packages/ui/src"],
+      "@dottech/ui/*": ["./packages/ui/src/*"],
+      "@dottech/design-system": ["./packages/design-system/src"],
+      "@dottech/design-system/*": ["./packages/design-system/src/*"],
+      "@dottech/layouts": ["./packages/layouts/src"],
+      "@dottech/layouts/*": ["./packages/layouts/src/*"],
+      "@dottech/icons": ["./packages/icons/src"],
+      "@dottech/animations": ["./packages/animations/src"],
+      "@dottech/validators": ["./packages/validators/src"],
+      "@dottech/types": ["./packages/types/src"],
+      "@dottech/config": ["./packages/config/src"],
+      "@dottech/auth": ["./packages/auth/src"],
+      "@dottech/database": ["./packages/database/src"],
+      "@dottech/cms": ["./packages/cms/src"],
+      "@dottech/analytics": ["./packages/analytics/src"],
+      "@dottech/email": ["./packages/email/src"],
+      "@dottech/utils": ["./packages/utils/src"]
+    }
+  },
+  "exclude": ["node_modules", "**/dist", "**/.next", "**/.turbo"]
+}

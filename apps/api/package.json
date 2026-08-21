@@ -1,0 +1,26 @@
+{
+  "name": "@dottech/api",
+  "private": true,
+  "version": "0.0.0",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "test:contracts": "tsx test/contracts.ts",
+    "lint": "eslint src",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@dottech/types": "workspace:*",
+    "@dottech/validators": "workspace:*",
+    "@dottech/database": "workspace:*",
+    "@dottech/auth": "workspace:*",
+    "@dottech/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "tsx": "^4.19.1",
+    "@types/node": "^20.16.11"
+  }
+}
