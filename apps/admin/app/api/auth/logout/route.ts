@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
-  const apiUrl = process.env.API_URL ?? 'http://localhost:4001';
+  const apiUrl = process.env.API_URL ?? 'http://localhost:4000';
   try {
     const upstream = await fetch(`${apiUrl}/v1/auth/logout`, { method: 'POST', headers: { cookie: request.headers.get('cookie') ?? '' }, cache: 'no-store' });
     const response = new NextResponse(await upstream.text(), { status: upstream.status, headers: { 'content-type': 'application/json' } });
