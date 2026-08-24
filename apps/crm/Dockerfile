@@ -5,11 +5,13 @@ FROM node:22-alpine AS deps
 
 WORKDIR /app
 
-# Enable corepack and prepare pnpm in a single layer for better caching
-RUN corepack enable && corepack prepare pnpm@latest --activate
+# Pin pnpm to the version declared by package.json for deterministic builds.
+RUN corepack enable && corepack prepare pnpm@11.20.0 --activate
 
-# Copy lock files first (changes less frequently) for maximum cache efficiency
-COPY pnpm-lock.yaml package.json ./
+# Copy dependency metadata and workspace policy before installation.
+# pnpm-workspace.yaml contains the authoritative overrides/allowBuilds policy
+# that must match pnpm-lock.yaml when using --frozen-lockfile.
+COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
 
 # Install dependencies with frozen lockfile
 RUN pnpm install --frozen-lockfile
@@ -21,8 +23,8 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 
-# Enable corepack (reuse from deps if cached)
-RUN corepack enable && corepack prepare pnpm@latest --activate
+# Pin pnpm to the same deterministic version used in deps.
+RUN corepack enable && corepack prepare pnpm@11.20.0 --activate
 
 # Copy dependencies from previous stage
 COPY --from=deps /app/node_modules ./node_modules
