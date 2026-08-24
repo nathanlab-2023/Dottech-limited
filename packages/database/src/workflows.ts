@@ -67,7 +67,7 @@ export async function transitionContentRecord({ id, to, actorId, reason }: { id:
     const nextStatus = transitionContent(current.status as ContentStatus, to);
     const updated = await transaction.content.update({ where: { id }, data: { status: nextStatus, version: { increment: 1 }, publishedAt: nextStatus === 'PUBLISHED' ? new Date() : nextStatus === 'UNPUBLISHED' ? null : undefined } });
     await transaction.contentVersion.create({ data: { contentId: id, version: updated.version, body: updated.body ?? {} } });
-    await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_STATUS_CHANGED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: nextStatus, version: updated.version } } });
+    await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_STATUS_CHANGED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: nextStatus, version: updated.version } });
     return updated;
   });
 }
@@ -95,7 +95,7 @@ export async function transitionLeadRecord({ id, to, actorId, reason }: { id: st
     const nextStatus = transitionLead(current.status as LeadStatus, to);
     const updated = await transaction.lead.update({ where: { id }, data: { status: nextStatus } });
     await transaction.activity.create({ data: { leadId: id, actorId, action: 'LEAD_STATUS_CHANGED', details: { from: current.status, to: nextStatus, reason } } });
-    await transaction.auditLog.create({ data: { actorId, action: 'LEAD_STATUS_CHANGED', targetType: 'Lead', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: nextStatus } });
+    await transaction.auditLog.create({ data: { actorId, action: 'LEAD_STATUS_CHANGED', targetType: 'Lead', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: nextStatus } } });
     return updated;
   });
 }
