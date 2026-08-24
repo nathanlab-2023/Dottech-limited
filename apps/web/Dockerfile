@@ -4,7 +4,10 @@ ENV PNPM_HOME="/pnpm"
 ENV PATH="${PNPM_HOME}:$PATH"
 ENV CI=true
 ENV DATABASE_URL=postgresql://postgres:postgres@localhost:5432/dottech
-RUN corepack enable
+
+# Next.js uses sharp for image optimization. On Alpine/musl the sharp
+# native module requires the libvips C++ runtime to be present at runtime.
+RUN apk add --no-cache vips vips-cpp && corepack enable
 
 WORKDIR /app
 COPY . .
