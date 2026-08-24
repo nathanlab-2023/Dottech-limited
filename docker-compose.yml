@@ -119,8 +119,8 @@ services:
       NEXT_PUBLIC_APP_NAME: Dot Tech CRM
       NEXT_PUBLIC_APP_URL: https://crm.dottechlimited.com
       TEST_USER_EMAIL: ${CRM_ADMIN_EMAIL:-admin@dottechlimited.com}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-sk-placeholder-replace-to-enable-ai}
+      RESEND_API_KEY: ${RESEND_API_KEY:-re_placeholder_replace_to_enable_email}
       GOOGLE_ID: ${GOOGLE_ID:-}
       GOOGLE_SECRET: ${GOOGLE_SECRET:-}
       FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}
