@@ -21,10 +21,20 @@ export async function createStaffUser({ email, name, password, role, actorId }: 
 
 export async function disableStaffUser({ id, actorId, reason }: { id: string; actorId: string; reason: string }) {
   const database = getDatabase();
+  if (id === actorId) throw new Error('You cannot disable your own administrator account.');
   return database.$transaction(async (transaction) => {
     const user = await transaction.user.update({ where: { id }, data: { disabledAt: new Date() }, select: { id: true, email: true, name: true, role: true, disabledAt: true } });
     await transaction.session.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
     await transaction.auditLog.create({ data: { actorId, action: 'USER_DISABLED', targetType: 'User', targetId: id, outcome: 'SUCCESS', reason } });
+    return user;
+  });
+}
+
+export async function enableStaffUser({ id, actorId }: { id: string; actorId: string }) {
+  const database = getDatabase();
+  return database.$transaction(async (transaction) => {
+    const user = await transaction.user.update({ where: { id }, data: { disabledAt: null }, select: { id: true, email: true, name: true, role: true, disabledAt: true } });
+    await transaction.auditLog.create({ data: { actorId, action: 'USER_ENABLED', targetType: 'User', targetId: id, outcome: 'SUCCESS' } });
     return user;
   });
 }
