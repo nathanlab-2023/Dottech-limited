@@ -33,6 +33,29 @@ export async function listContentRecords({ search, status, page = 1, pageSize = 
   return { items, total, page, pageSize };
 }
 
+export async function createContentRecord({ type, title, slug, body, authorId }: { type: string; title: string; slug: string; body?: Record<string, unknown>; authorId: string }) {
+  const database = getDatabase();
+  return database.$transaction(async (transaction) => {
+    const content = await transaction.content.create({ data: { type: type.trim(), title: title.trim(), slug: slug.trim().toLowerCase(), body: body ?? {}, authorId } });
+    await transaction.contentVersion.create({ data: { contentId: content.id, version: content.version, body: content.body ?? {} } });
+    await transaction.auditLog.create({ data: { actorId: authorId, action: 'CONTENT_CREATED', targetType: 'Content', targetId: content.id, outcome: 'SUCCESS', metadata: { title: content.title, type: content.type, version: content.version } } });
+    return content;
+  });
+}
+
+export async function updateContentRecord({ id, type, title, slug, body, actorId }: { id: string; type: string; title: string; slug: string; body?: Record<string, unknown>; actorId: string }) {
+  const database = getDatabase();
+  return database.$transaction(async (transaction) => {
+    const current = await transaction.content.findUnique({ where: { id } });
+    if (!current) throw new Error('Content record not found.');
+    const nextVersion = current.version + 1;
+    const updated = await transaction.content.update({ where: { id }, data: { type: type.trim(), title: title.trim(), slug: slug.trim().toLowerCase(), body: body ?? {}, version: nextVersion } });
+    await transaction.contentVersion.create({ data: { contentId: id, version: nextVersion, body: updated.body ?? {} } });
+    await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_UPDATED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', metadata: { fromVersion: current.version, toVersion: nextVersion } } });
+    return updated;
+  });
+}
+
 const reasonRequiredContent = new Set<ContentStatus>(['CHANGES_REQUESTED', 'UNPUBLISHED', 'ARCHIVED']);
 
 export async function transitionContentRecord({ id, to, actorId, reason }: { id: string; to: ContentStatus; actorId?: string; reason?: string }) {
