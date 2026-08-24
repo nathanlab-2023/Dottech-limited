@@ -23,6 +23,10 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 
+# The CRM's Next.js TypeScript build can exceed Node's default heap on the
+# production VPS. Keep the larger heap scoped to the build stage only.
+ENV NODE_OPTIONS="--max-old-space-size=4096"
+
 # Pin pnpm to the same deterministic version used in deps.
 RUN corepack enable && corepack prepare pnpm@11.20.0 --activate
 
