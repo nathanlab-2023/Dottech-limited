@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import "./globals.css";
-import { AdminShell } from "../components/admin-shell";
+import { AdminShellV2 } from "../components/admin-shell-v2";
 
 export const metadata = {
   title: "Dot Tech Admin",
@@ -9,7 +9,7 @@ export const metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body><AdminShell>{children}</AdminShell></body>
+      <body><AdminShellV2>{children}</AdminShellV2></body>
     </html>
   );
 }
