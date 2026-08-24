@@ -61,14 +61,26 @@ ENV DATABASE_URL="postgresql://placeholder:[REDACTED]@placeholder:5432/placehold
 # Run build steps in a single layer to reduce intermediate images
 RUN pnpm prisma generate && pnpm next build
 
+# Next.js standalone tracing includes Sharp's native module but can omit the
+# bundled libvips shared library from @img/sharp-libvips-linuxmusl-x64.
+# Preserve that exact platform-specific payload in the standalone tree so
+# Sharp can load libvips-cpp.so.8.18.3 at runtime.
+RUN set -eux; \
+    SHARP_LIBVIPS_SRC="$(find /app/node_modules/.pnpm -maxdepth 1 -type d -name '@img+sharp-libvips-linuxmusl-x64@*' -print -quit)"; \
+    test -n "$SHARP_LIBVIPS_SRC"; \
+    SHARP_LIBVIPS_DEST="/app/.next/standalone/node_modules/.pnpm/$(basename "$SHARP_LIBVIPS_SRC")/node_modules/@img/sharp-libvips-linuxmusl-x64"; \
+    test -d "$SHARP_LIBVIPS_DEST"; \
+    mkdir -p "$SHARP_LIBVIPS_DEST/lib"; \
+    cp -a "$SHARP_LIBVIPS_SRC/node_modules/@img/sharp-libvips-linuxmusl-x64/lib/." "$SHARP_LIBVIPS_DEST/lib/"
+
 # ============================================
 # Stage 3: Production runner
 # ============================================
 FROM node:22-alpine AS runner
 
-# Install system dependencies, including libvips required by Sharp's
-# linux-musl native runtime at application startup.
-RUN apk add --no-cache curl postgresql-client vips vips-cpp
+# Only install the OS tools needed by the application and entrypoint.
+# Sharp uses its bundled libvips runtime preserved in the standalone tree.
+RUN apk add --no-cache curl postgresql-client
 
 # Set environment early to consolidate layers
 ENV NODE_ENV=production \
