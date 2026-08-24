@@ -66,8 +66,9 @@ RUN pnpm prisma generate && pnpm next build
 # ============================================
 FROM node:22-alpine AS runner
 
-# Install system dependencies in a single layer
-RUN apk add --no-cache curl postgresql-client
+# Install system dependencies, including libvips required by Sharp's
+# linux-musl native runtime at application startup.
+RUN apk add --no-cache curl postgresql-client vips vips-cpp
 
 # Set environment early to consolidate layers
 ENV NODE_ENV=production \
