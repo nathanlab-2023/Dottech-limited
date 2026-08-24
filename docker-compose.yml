@@ -35,6 +35,7 @@ services:
       NODE_ENV: production
       PORT: 3001
       NEXT_PUBLIC_API_URL: https://api.dottechlimited.com
+      API_URL: http://api:4000
     expose: ["3001"]
     labels:
       - traefik.enable=true
@@ -186,7 +187,6 @@ services:
 volumes:
   postgres_data:
   crm_postgres_data:
-  crm_minio_data:
 
 networks:
   dottech:
