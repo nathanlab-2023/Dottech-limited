@@ -10,7 +10,10 @@ type Analytics = {
   notifications: Array<{ status: string; _count: { _all: number } }>;
 };
 
+type KPI = { label: string; value: number; detail: string; href: string };
+
 const number = new Intl.NumberFormat();
+const KPI_SKELETONS = [0, 1, 2, 3];
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState<Analytics | null>(null);
@@ -37,7 +40,7 @@ export default function AdminDashboardPage() {
   const contentReview = useMemo(() => data?.content.filter((item) => ['IN_REVIEW', 'DRAFT'].includes(item.status)).reduce((sum, item) => sum + item._count._all, 0) ?? 0, [data]);
   const failedNotifications = useMemo(() => data?.notifications.filter((item) => ['FAILED', 'ERROR'].includes(item.status)).reduce((sum, item) => sum + item._count._all, 0) ?? 0, [data]);
 
-  const kpis = data ? [
+  const kpis: KPI[] = data ? [
     { label: 'New enquiries', value: data.totals.enquiries, detail: 'Last 30 days', href: '/enquiries' },
     { label: 'Open consultations', value: data.totals.consultations, detail: 'Last 30 days', href: '/consultations' },
     { label: 'Qualified leads', value: data.totals.leads, detail: 'Lead records created', href: '/leads' },
@@ -53,7 +56,7 @@ export default function AdminDashboardPage() {
     {error && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-amber-300/20 bg-amber-300/10 px-4 py-3 text-sm text-amber-100"><span>{error}</span><button type="button" onClick={() => void load()} className="font-semibold text-dot-green">Retry</button></div>}
 
     <section className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Key performance indicators">
-      {(loading ? [1, 2, 3, 4] : kpis).map((item, index) => loading ? <Card key={index} className="animate-pulse border-white/10 bg-white/[0.035] p-5"><div className="h-3 w-28 rounded bg-white/10"/><div className="mt-6 h-10 w-20 rounded bg-white/10"/><div className="mt-3 h-3 w-24 rounded bg-white/10"/></Card> : <Link key={item.label} href={item.href}><Card className="group relative overflow-hidden border-white/10 bg-white/[0.035] p-5 transition hover:border-dot-green/40"><p className="relative text-xs uppercase tracking-[0.16em] text-white/45">{item.label}</p><p className="relative mt-5 font-dot-brand text-4xl text-white">{number.format(item.value)}</p><p className="relative mt-2 text-sm text-dot-green">{item.detail}</p><span className="absolute bottom-5 right-5 text-white/25 transition group-hover:translate-x-1 group-hover:text-dot-green">→</span></Card></Link>)}
+      {loading ? KPI_SKELETONS.map((index) => <Card key={index} className="animate-pulse border-white/10 bg-white/[0.035] p-5"><div className="h-3 w-28 rounded bg-white/10"/><div className="mt-6 h-10 w-20 rounded bg-white/10"/><div className="mt-3 h-3 w-24 rounded bg-white/10"/></Card>) : kpis.map((item) => <Link key={item.label} href={item.href}><Card className="group relative overflow-hidden border-white/10 bg-white/[0.035] p-5 transition hover:border-dot-green/40"><p className="relative text-xs uppercase tracking-[0.16em] text-white/45">{item.label}</p><p className="relative mt-5 font-dot-brand text-4xl text-white">{number.format(item.value)}</p><p className="relative mt-2 text-sm text-dot-green">{item.detail}</p><span className="absolute bottom-5 right-5 text-white/25 transition group-hover:translate-x-1 group-hover:text-dot-green">→</span></Card></Link>)}
     </section>
 
     <div className="mt-8 grid gap-8 xl:grid-cols-[1.25fr_0.75fr]">
