@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { assertIntakePayload, isContentStatus, isLeadStatus } from '@dottech/validators';
-import { authenticateCredentials, createContentRecord, createPublicConsultation, createPublicEnquiry, createStaffUser, disableStaffUser, getAnalyticsSummary, getContentRecord, getLeadRecord, getSessionUser, getOrganization, getProject, listAuditLogs, listConsultations, listContacts, listContentRecords, listEnquiries, listLeadRecords, listNotificationTemplates, listNotifications, listOrganizations, listProjects, listUsers, recordAnalyticsEvent, retryNotification, revokeSession, transitionContentRecord, transitionLeadRecord, updateContentRecord, updateMilestone } from '@dottech/database';
+import { authenticateCredentials, createContentRecord, createLeadRecord, createPublicConsultation, createPublicEnquiry, createStaffUser, disableStaffUser, getAnalyticsSummary, getContentRecord, getLeadRecord, getSessionUser, getOrganization, getProject, listAuditLogs, listConsultations, listContacts, listContentRecords, listEnquiries, listLeadRecords, listNotificationTemplates, listNotifications, listOrganizations, listProjects, listUsers, recordAnalyticsEvent, retryNotification, revokeSession, transitionContentRecord, transitionLeadRecord, updateContentRecord, updateMilestone } from '@dottech/database';
 import { assertCan } from '@dottech/auth';
 
 const port = Number(process.env.PORT ?? 4000);
@@ -67,6 +67,15 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
       const record = await createContentRecord({ type: body.type, title: body.title, slug: body.slug, body: body.body && typeof body.body === 'object' ? body.body as Record<string, unknown> : {}, authorId: user.id });
       return send(response, 201, { record });
     } catch (error) { return send(response, (error as { status?: number }).status ?? (error instanceof Error && /DATABASE_URL|database/i.test(error.message) ? 503 : 400), { error: error instanceof Error ? error.message : 'Unable to create content.' }); }
+  }
+
+  if (request.method === 'POST' && url.pathname === '/v1/leads') {
+    try {
+      const user = await requireUser(request); assertCan(user.role, 'leads', 'create'); const body = await readJson(request);
+      if (typeof body.name !== 'string' || typeof body.email !== 'string' || typeof body.serviceInterest !== 'string' || !body.name.trim() || !body.email.trim() || !body.serviceInterest.trim()) return send(response, 400, { error: 'name, email and serviceInterest are required.' });
+      const record = await createLeadRecord({ name: body.name, email: body.email, phone: typeof body.phone === 'string' ? body.phone : undefined, organization: typeof body.organization === 'string' ? body.organization : undefined, serviceInterest: body.serviceInterest, source: typeof body.source === 'string' ? body.source : undefined, ownerId: typeof body.ownerId === 'string' ? body.ownerId : undefined, followUpAt: typeof body.followUpAt === 'string' && body.followUpAt ? new Date(body.followUpAt) : undefined, actorId: user.id });
+      return send(response, 201, { record });
+    } catch (error) { return send(response, (error as { status?: number }).status ?? (error instanceof Error && /DATABASE_URL|database/i.test(error.message) ? 503 : 400), { error: error instanceof Error ? error.message : 'Unable to create lead.' }); }
   }
 
   if (request.method === 'GET' && (url.pathname === '/v1/leads' || url.pathname === '/v1/content')) {
