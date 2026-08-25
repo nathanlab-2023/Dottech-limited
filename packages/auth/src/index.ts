@@ -6,7 +6,7 @@ const scrypt = promisify(scryptCallback);
 
 const rolePermissions: Record<UserRole, readonly string[]> = {
 	SUPER_ADMIN: ['*'],
-	ADMINISTRATOR: ['content:read', 'content:create', 'content:update', 'content:approve', 'content:publish', 'media:*', 'leads:*', 'consultations:*', 'projects:*', 'users:read', 'analytics:*', 'notifications:*', 'audit:read', 'settings:read'],
+	ADMINISTRATOR: ['content:read', 'content:create', 'content:update', 'content:approve', 'content:publish', 'media:*', 'leads:*', 'consultations:*', 'projects:*', 'users:read', 'analytics:*', 'notifications:*', 'audit:read', 'settings:read', 'settings:update'],
 	CONTENT_MANAGER: ['content:read', 'content:create', 'content:update', 'media:*'],
 	COMMERCIAL: ['leads:*', 'consultations:*', 'content:read'],
 	PROJECT_MANAGER: ['projects:*', 'content:read', 'media:read'],
