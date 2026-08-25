@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 export function AdminDialog({ open, title, eyebrow, description, children, onClose, maxWidth = 'max-w-lg' }: { open: boolean; title: string; eyebrow?: string; description?: string; children: ReactNode; onClose: () => void; maxWidth?: string }) {
   if (!open) return null;
@@ -16,9 +16,8 @@ export function AdminDialog({ open, title, eyebrow, description, children, onClo
 }
 
 export function AdminReasonDialog({ open, title, actionLabel, description, onCancel, onConfirm, busy = false }: { open: boolean; title: string; actionLabel: string; description?: string; onCancel: () => void; onConfirm: (reason: string) => void; busy?: boolean }) {
-  const React = require('react') as typeof import('react');
-  const [reason, setReason] = React.useState('');
-  React.useEffect(() => { if (!open) setReason(''); }, [open]);
+  const [reason, setReason] = useState('');
+  useEffect(() => { if (!open) setReason(''); }, [open]);
   return <AdminDialog open={open} title={title} description={description} onClose={onCancel}>
     <label className="block"><span className="mb-2 block text-xs font-semibold uppercase tracking-[.14em] text-white/40">Reason <span className="text-dot-green">*</span></span><textarea autoFocus required rows={5} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Enter the reason for this change…" className="admin-input resize-y leading-6" /></label>
     <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button type="button" onClick={onCancel} className="rounded-[10px] border border-white/10 px-4 py-2.5 text-sm text-white/65 hover:text-white">Cancel</button><button type="button" disabled={busy || !reason.trim()} onClick={() => onConfirm(reason.trim())} className="rounded-[10px] bg-dot-green px-5 py-2.5 text-sm font-semibold text-[#0d1010] disabled:cursor-not-allowed disabled:opacity-40">{busy ? 'Working…' : actionLabel}</button></div>
