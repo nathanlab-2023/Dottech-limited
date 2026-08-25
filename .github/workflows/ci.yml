@@ -24,6 +24,7 @@ jobs:
           --health-retries=20
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dottech
+      NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - uses: actions/checkout@v4
 
