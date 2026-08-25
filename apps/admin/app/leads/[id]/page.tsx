@@ -29,7 +29,7 @@ export default function LeadDetailPage({ params }: { params: { id: string } }) {
     if (reason === null) return;
     setBusy(true); setError('');
     try {
-      const response = await fetch('/api/workflows/leads/transition', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: record.id, from: record.status, to, ...(reason ? { reason } : {}) }) });
+      const response = await fetch('/api/workflows/lead/transition', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: record.id, from: record.status, to, ...(reason ? { reason } : {}) }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? 'Lead transition failed.');
       setRecord(payload.record ?? { ...record, status: to });
