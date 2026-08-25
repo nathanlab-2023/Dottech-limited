@@ -140,43 +140,29 @@ model Consultation {
   status         LeadStatus     @default(NEW)
   ownerId        String?
   createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
   organization   Organization?  @relation(fields: [organizationId], references: [id])
   contact        Contact?       @relation(fields: [contactId], references: [id])
   @@index([status, createdAt])
 }
 
 model Lead {
-  id             String         @id @default(cuid())
-  contactId      String
+  id             String        @id @default(cuid())
   organizationId String?
-  enquiryId      String?        @unique
+  contactId      String?
+  enquiryId      String?       @unique
   serviceInterest String
-  source         String?
-  status         LeadStatus     @default(NEW)
+  status         LeadStatus    @default(NEW)
   ownerId        String?
   followUpAt     DateTime?
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  contact        Contact        @relation(fields: [contactId], references: [id])
-  organization   Organization?  @relation(fields: [organizationId], references: [id])
-  enquiry        Enquiry?      @relation(fields: [enquiryId], references: [id])
-  owner          User?          @relation("LeadOwner", fields: [ownerId], references: [id])
+  source         String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  contact        Contact?      @relation(fields: [contactId], references: [id])
+  enquiry        Enquiry?     @relation(fields: [enquiryId], references: [id])
+  owner          User?         @relation("LeadOwner", fields: [ownerId], references: [id])
   activities     Activity[]
-  @@index([status, createdAt])
-  @@index([ownerId, status])
-}
-
-model Activity {
-  id        String   @id @default(cuid())
-  leadId    String
-  type      String
-  message   String
-  actorId   String?
-  metadata  Json?
-  createdAt DateTime @default(now())
-  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
-  @@index([leadId, createdAt])
+  @@index([status, ownerId, createdAt])
 }
 
 model Content {
@@ -184,14 +170,16 @@ model Content {
   type        String
   title       String
   slug        String        @unique
-  body        Json
+  body        Json?
   status      ContentStatus @default(DRAFT)
+  version     Int           @default(1)
   authorId    String
+  publishedAt DateTime?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   author      User          @relation(fields: [authorId], references: [id])
   versions    ContentVersion[]
-  @@index([status, updatedAt])
+  @@index([type, status])
 }
 
 model ContentVersion {
@@ -204,51 +192,84 @@ model ContentVersion {
   @@unique([contentId, version])
 }
 
-model Project {
-  id             String         @id @default(cuid())
-  name           String
-  organizationId String?
-  status         ProjectStatus  @default(PLANNING)
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  organization   Organization?  @relation(fields: [organizationId], references: [id])
-  milestones     Milestone[]
-  @@index([status, updatedAt])
+model Activity {
+  id        String   @id @default(cuid())
+  leadId    String
+  actorId   String?
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  @@index([leadId, createdAt])
 }
 
-model Milestone {
-  id        String          @id @default(cuid())
-  projectId String
-  title     String
-  dueDate   DateTime?
-  status    MilestoneStatus @default(PLANNED)
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
-  project   Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+model Project {
+  id             String        @id @default(cuid())
+  name           String
+  organizationId String?
+  status         ProjectStatus @default(PLANNING)
+  visibility     String        @default("INTERNAL")
+  progress       Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  milestones     ProjectMilestone[]
+}
+
+model ProjectMilestone {
+  id          String          @id @default(cuid())
+  projectId   String
+  title       String
+  status      MilestoneStatus  @default(PLANNED)
+  dueAt       DateTime?
+  completedAt DateTime?
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
   @@index([projectId, status])
 }
 
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String?
+  outcome    String
+  reason     String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation(fields: [actorId], references: [id])
+  @@index([targetType, targetId, createdAt])
+}
+
 model NotificationTemplate {
-  id        String   @id @default(cuid())
-  name      String   @unique
+  id        String         @id @default(cuid())
+  key       String         @unique
+  name      String
   subject   String
   body      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  active    Boolean        @default(true)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  notifications Notification[]
 }
 
 model Notification {
-  id          String             @id @default(cuid())
-  templateId  String?
-  recipient   String
-  subject     String
-  body        String
-  status      NotificationStatus @default(PENDING)
-  attempts    Int                @default(0)
-  lastError   String?
-  createdAt   DateTime           @default(now())
-  updatedAt   DateTime           @updatedAt
-  @@index([status, createdAt])
+  id           String               @id @default(cuid())
+  templateId   String?
+  event        String
+  recipient    String
+  subject      String
+  body         String
+  status       NotificationStatus   @default(PENDING)
+  attempts     Int                  @default(0)
+  lastError    String?
+  sentAt       DateTime?
+  nextAttemptAt DateTime?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  template     NotificationTemplate? @relation(fields: [templateId], references: [id])
+  @@index([status, nextAttemptAt])
+  @@index([event, createdAt])
 }
 
 model AnalyticsEvent {
@@ -258,25 +279,9 @@ model AnalyticsEvent {
   source     String?
   sessionKey String?
   metadata   Json?
-  createdAt  DateTime @default(now())
-  @@index([createdAt])
-  @@index([name, createdAt])
-}
-
-model AuditLog {
-  id         String   @id @default(cuid())
-  actorId    String?
-  action     String
-  targetType String?
-  targetId   String?
-  outcome    String
-  reason     String?
-  metadata   Json?
-  createdAt  DateTime @default(now())
-  actor      User?    @relation(fields: [actorId], references: [id])
-  @@index([createdAt])
-  @@index([targetType, targetId, createdAt])
-  @@index([action, createdAt])
+  occurredAt DateTime @default(now())
+  @@index([name, occurredAt])
+  @@index([path, occurredAt])
 }
 
 model SystemSetting {
