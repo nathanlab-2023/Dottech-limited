@@ -1,16 +1,35 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+const PUBLIC_PATHS = [
+  '/login',
+  '/api/auth',
+];
+
+function isPublicPath(pathname: string) {
+  return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
+
 export function middleware(request: NextRequest) {
-  const isPublic = request.nextUrl.pathname === '/login' || request.nextUrl.pathname.startsWith('/api/auth') || request.nextUrl.pathname === '/api/leads' || request.nextUrl.pathname.startsWith('/api/leads/') || request.nextUrl.pathname === '/api/content' || request.nextUrl.pathname.startsWith('/api/content/') || request.nextUrl.pathname === '/api/enquiries' || request.nextUrl.pathname === '/api/consultations' || request.nextUrl.pathname === '/api/audit' || request.nextUrl.pathname === '/api/users' || request.nextUrl.pathname.startsWith('/api/users/') || request.nextUrl.pathname === '/api/organizations' || request.nextUrl.pathname.startsWith('/api/organizations/') || request.nextUrl.pathname === '/api/contacts' || request.nextUrl.pathname === '/api/projects' || request.nextUrl.pathname.startsWith('/api/projects/') || request.nextUrl.pathname === '/api/notifications' || request.nextUrl.pathname.startsWith('/api/notifications/') || request.nextUrl.pathname === '/api/notification-templates' || request.nextUrl.pathname === '/api/analytics' || request.nextUrl.pathname.startsWith('/api/workflows/');
+  const { pathname } = request.nextUrl;
   const hasSession = Boolean(request.cookies.get('dottech_session')?.value);
-  if (!isPublic && !hasSession) {
+
+  // The admin application's API is an authenticated BFF. Only authentication
+  // endpoints may be reached without an existing admin session. Public lead
+  // intake belongs to the public/API application, not the admin console.
+  if (!isPublicPath(pathname) && !hasSession) {
     const login = new URL('/login', request.url);
-    login.searchParams.set('next', request.nextUrl.pathname);
+    login.searchParams.set('next', pathname);
     return NextResponse.redirect(login);
   }
-  if (request.nextUrl.pathname === '/login' && hasSession) return NextResponse.redirect(new URL('/dashboard', request.url));
+
+  if (pathname === '/login' && hasSession) {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
   return NextResponse.next();
 }
 
-export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'] };
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+};
