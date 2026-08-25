@@ -47,13 +47,14 @@ export function AdminToolbar({ children }: { children: ReactNode }) {
   return <div className="admin-toolbar mb-5 flex flex-col gap-3 rounded-[16px] border border-white/10 bg-white/[.025] p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between">{children}</div>;
 }
 
-export function AdminPageHeader({ eyebrow, title, description, actions }: { eyebrow: string; title: string; description?: string; actions?: ReactNode }) {
+export function AdminPageHeader({ eyebrow, title, description, actions, action }: { eyebrow: string; title: string; description?: string; actions?: ReactNode; action?: ReactNode }) {
+  const headerActions = actions ?? action;
   return <header className="admin-page-header flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
     <div className="min-w-0">
       <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-dot-green sm:text-xs">{eyebrow}</p>
       <h1 className="mt-2.5 break-words font-dot-brand text-3xl leading-tight text-white sm:mt-3 sm:text-4xl lg:text-5xl">{title}</h1>
       {description && <p className="mt-3 max-w-2xl text-sm leading-6 text-white/50 sm:text-base sm:leading-7">{description}</p>}
     </div>
-    {actions && <div className="flex w-full flex-wrap gap-2 md:w-auto md:justify-end">{actions}</div>}
+    {headerActions && <div className="flex w-full flex-wrap gap-2 md:w-auto md:justify-end">{headerActions}</div>}
   </header>;
 }
