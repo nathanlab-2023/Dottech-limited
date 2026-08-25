@@ -1,8 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
-import { AdminLoading, AdminError } from './admin-ui';
+import { useEffect, useMemo, useState } from 'react';
+import { AdminLoading, AdminError, AdminEmpty } from './admin-ui';
 
 export type AdminColumn<T> = { key: string; label: string; render: (item: T) => ReactNode };
 
@@ -22,11 +22,39 @@ export function AdminTable<T extends { id: string }>({ columns, rows, empty = 'N
   const safePage = Math.min(page, pageCount);
   const visibleRows = useMemo(() => rows.slice((safePage - 1) * pageSize, safePage * pageSize), [rows, safePage, pageSize]);
 
+  useEffect(() => { if (page > pageCount) setPage(pageCount); }, [page, pageCount]);
+
   if (loading) return <AdminLoading rows={Math.min(pageSize, 6)} />;
   if (error) return <AdminError message={error} onRetry={onRetry} />;
+  if (rows.length === 0) return <AdminEmpty description={empty} />;
 
-  return <div className="overflow-hidden rounded-[18px] border border-white/10 bg-white/[0.025]">
-    <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left"><thead className="border-b border-white/10 bg-white/[0.025]"><tr>{columns.map((column) => <th key={column.key} className="px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">{column.label}</th>)}</tr></thead><tbody className="divide-y divide-white/10">{visibleRows.map((row) => <tr key={row.id} className="group transition hover:bg-white/[0.035]">{columns.map((column) => <td key={column.key} className="px-5 py-4 text-sm text-white/70">{column.render(row)}</td>)}</tr>)}</tbody></table>{rows.length === 0 && <div className="px-5 py-14 text-center text-sm text-white/40">{empty}</div>}</div>
-    {rows.length > 0 && <div className="flex items-center justify-between border-t border-white/10 px-5 py-3 text-xs text-white/40"><span>Showing {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, rows.length)} of {rows.length}</span><div className="flex gap-2"><button type="button" disabled={safePage === 1} onClick={() => setPage((value) => Math.max(1, value - 1))} className="rounded-lg border border-white/10 px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-30">Previous</button><span className="px-2 py-1.5">{safePage}/{pageCount}</span><button type="button" disabled={safePage === pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))} className="rounded-lg border border-white/10 px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-30">Next</button></div></div>}
+  const primaryColumns = columns.filter((column) => column.label !== '').slice(0, 3);
+  const secondaryColumns = columns.filter((column) => column.label !== '').slice(3);
+
+  return <div className="admin-table-shell overflow-hidden rounded-[18px] border border-white/10 bg-white/[.025]">
+    {/* Desktop/tablet table */}
+    <div className="hidden overflow-x-auto md:block">
+      <table className="w-full min-w-[760px] text-left">
+        <thead className="border-b border-white/10 bg-white/[.025]"><tr>{columns.map((column) => <th key={column.key} className="whitespace-nowrap px-4 py-3.5 text-[10px] font-semibold uppercase tracking-[.16em] text-white/35 sm:px-5">{column.label}</th>)}</tr></thead>
+        <tbody className="divide-y divide-white/10">{visibleRows.map((row) => <tr key={row.id} className="group transition hover:bg-white/[.035]">{columns.map((column) => <td key={column.key} className="px-4 py-3.5 align-top text-sm text-white/70 sm:px-5 sm:py-4">{column.render(row)}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+
+    {/* Mobile card representation prevents unreadable wide tables. */}
+    <div className="divide-y divide-white/10 md:hidden">
+      {visibleRows.map((row) => <article key={row.id} className="p-4">
+        <div className="space-y-3">
+          {primaryColumns.map((column, index) => <div key={column.key} className={index === 0 ? 'text-[15px]' : 'text-sm'}>
+            {index === 0 ? <div className="text-white">{column.render(row)}</div> : <div><p className="text-[9px] font-semibold uppercase tracking-[.14em] text-white/30">{column.label}</p><div className="mt-1 text-white/65">{column.render(row)}</div></div>}
+          </div>)}
+          {secondaryColumns.length > 0 && <div className="grid gap-3 border-t border-white/7 pt-3 sm:grid-cols-2">{secondaryColumns.map((column) => <div key={column.key} className="min-w-0"><p className="text-[9px] font-semibold uppercase tracking-[.14em] text-white/30">{column.label}</p><div className="mt-1 break-words text-sm text-white/60">{column.render(row)}</div></div>)}</div>}
+        </div>
+      </article>)}
+    </div>
+
+    <div className="flex flex-col gap-3 border-t border-white/10 px-4 py-3 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <span>Showing {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, rows.length)} of {rows.length}</span>
+      <div className="flex items-center gap-2"><button type="button" disabled={safePage === 1} onClick={() => setPage((value) => Math.max(1, value - 1))} className="min-h-9 rounded-lg border border-white/10 px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-30">Previous</button><span className="min-w-12 text-center">{safePage}/{pageCount}</span><button type="button" disabled={safePage === pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))} className="min-h-9 rounded-lg border border-white/10 px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-30">Next</button></div>
+    </div>
   </div>;
 }
