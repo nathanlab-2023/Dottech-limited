@@ -1,4 +1,5 @@
 import type { ContentStatus, LeadStatus } from '@dottech/types';
+import type { Prisma } from '@prisma/client';
 import { transitionContent, transitionLead } from '@dottech/utils';
 import { getDatabase } from './index';
 
@@ -59,8 +60,9 @@ export async function listContentRecords({ search, status, page = 1, pageSize = 
 export async function createContentRecord({ type, title, slug, body, authorId }: { type: string; title: string; slug: string; body?: Record<string, unknown>; authorId: string }) {
   const database = getDatabase();
   return database.$transaction(async (transaction) => {
-    const content = await transaction.content.create({ data: { type: type.trim(), title: title.trim(), slug: slug.trim().toLowerCase(), body: body ?? {}, authorId } });
-    await transaction.contentVersion.create({ data: { contentId: content.id, version: content.version, body: content.body ?? {} } });
+    const jsonBody = (body ?? {}) as Prisma.InputJsonValue;
+    const content = await transaction.content.create({ data: { type: type.trim(), title: title.trim(), slug: slug.trim().toLowerCase(), body: jsonBody, authorId } });
+    await transaction.contentVersion.create({ data: { contentId: content.id, version: content.version, body: (content.body ?? {}) as Prisma.InputJsonValue } });
     await transaction.auditLog.create({ data: { actorId: authorId, action: 'CONTENT_CREATED', targetType: 'Content', targetId: content.id, outcome: 'SUCCESS', metadata: { title: content.title, type: content.type, version: content.version } } });
     return content;
   });
@@ -72,8 +74,9 @@ export async function updateContentRecord({ id, type, title, slug, body, actorId
     const current = await transaction.content.findUnique({ where: { id } });
     if (!current) throw new Error('Content record not found.');
     const nextVersion = current.version + 1;
-    const updated = await transaction.content.update({ where: { id }, data: { type: type.trim(), title: title.trim(), slug: slug.trim().toLowerCase(), body: body ?? {}, version: nextVersion } });
-    await transaction.contentVersion.create({ data: { contentId: id, version: nextVersion, body: updated.body ?? {} } });
+    const jsonBody = (body ?? {}) as Prisma.InputJsonValue;
+    const updated = await transaction.content.update({ where: { id }, data: { type: type.trim(), title: title.trim(), slug: slug.trim().toLowerCase(), body: jsonBody, version: nextVersion } });
+    await transaction.contentVersion.create({ data: { contentId: id, version: nextVersion, body: (updated.body ?? {}) as Prisma.InputJsonValue } });
     await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_UPDATED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', metadata: { fromVersion: current.version, toVersion: nextVersion } } });
     return updated;
   });
@@ -90,7 +93,7 @@ export async function transitionContentRecord({ id, from, to, actorId, reason }:
     if (reasonRequiredContent.has(to) && !reason?.trim()) throw new Error(`A reason is required to move content to ${to}.`);
     const nextStatus = transitionContent(current.status as ContentStatus, to);
     const updated = await transaction.content.update({ where: { id }, data: { status: nextStatus, version: { increment: 1 }, publishedAt: nextStatus === 'PUBLISHED' ? new Date() : nextStatus === 'UNPUBLISHED' ? null : undefined } });
-    await transaction.contentVersion.create({ data: { contentId: id, version: updated.version, body: updated.body ?? {} } });
+    await transaction.contentVersion.create({ data: { contentId: id, version: updated.version, body: (updated.body ?? {}) as Prisma.InputJsonValue } });
     await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_STATUS_CHANGED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: nextStatus, version: updated.version } } });
     return updated;
   });
@@ -104,8 +107,9 @@ export async function restoreContentVersion({ id, version, actorId }: { id: stri
     if (!current) throw new Error('Content record not found.');
     if (!saved) throw new Error('Requested content version was not found.');
     const nextVersion = current.version + 1;
-    const updated = await transaction.content.update({ where: { id }, data: { body: saved.body, version: nextVersion } });
-    await transaction.contentVersion.create({ data: { contentId: id, version: nextVersion, body: saved.body } });
+    const restoredBody = (saved.body ?? {}) as Prisma.InputJsonValue;
+    const updated = await transaction.content.update({ where: { id }, data: { body: restoredBody, version: nextVersion } });
+    await transaction.contentVersion.create({ data: { contentId: id, version: nextVersion, body: restoredBody } });
     await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_VERSION_RESTORED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', metadata: { restoredVersion: version, newVersion: nextVersion } } });
     return updated;
   });
