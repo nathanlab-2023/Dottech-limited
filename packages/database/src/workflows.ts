@@ -26,6 +26,29 @@ export async function listLeadRecords({ search, status, page = 1, pageSize = 25 
   return { items, total, page, pageSize };
 }
 
+export async function createLeadRecord({ name, email, phone, organization, serviceInterest, source, ownerId, followUpAt, actorId }: { name: string; email: string; phone?: string; organization?: string; serviceInterest: string; source?: string; ownerId?: string; followUpAt?: Date; actorId: string }) {
+  const database = getDatabase();
+  return database.$transaction(async (transaction) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    let contact = await transaction.contact.findFirst({ where: { email: normalizedEmail } });
+    let organizationId: string | undefined;
+    if (organization?.trim()) {
+      const org = await transaction.organization.findFirst({ where: { name: organization.trim() } }) ?? await transaction.organization.create({ data: { name: organization.trim() } });
+      organizationId = org.id;
+    }
+    if (contact) {
+      contact = await transaction.contact.update({ where: { id: contact.id }, data: { name: name.trim(), phone: phone?.trim() || contact.phone, organizationId: organizationId ?? contact.organizationId } });
+      organizationId = organizationId ?? contact.organizationId ?? undefined;
+    } else {
+      contact = await transaction.contact.create({ data: { name: name.trim(), email: normalizedEmail, phone: phone?.trim() || undefined, organizationId } });
+    }
+    const lead = await transaction.lead.create({ data: { contactId: contact.id, organizationId, serviceInterest: serviceInterest.trim(), source: source?.trim() || undefined, ownerId, followUpAt } });
+    await transaction.activity.create({ data: { leadId: lead.id, actorId, action: 'LEAD_CREATED', details: { source: source?.trim() || null } } });
+    await transaction.auditLog.create({ data: { actorId, action: 'LEAD_CREATED', targetType: 'Lead', targetId: lead.id, outcome: 'SUCCESS', metadata: { email: normalizedEmail, serviceInterest: lead.serviceInterest } } });
+    return lead;
+  });
+}
+
 export async function listContentRecords({ search, status, page = 1, pageSize = 25 }: { search?: string; status?: ContentStatus; page?: number; pageSize?: number }) {
   const database = getDatabase();
   const where = { ...(status ? { status } : {}), ...(search ? { OR: [{ id: { contains: search, mode: 'insensitive' as const } }, { title: { contains: search, mode: 'insensitive' as const } }, { slug: { contains: search, mode: 'insensitive' as const } }] } : {}) };
@@ -82,7 +105,7 @@ export async function restoreContentVersion({ id, version, actorId }: { id: stri
     const nextVersion = current.version + 1;
     const updated = await transaction.content.update({ where: { id }, data: { body: saved.body, version: nextVersion } });
     await transaction.contentVersion.create({ data: { contentId: id, version: nextVersion, body: saved.body } });
-    await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_VERSION_RESTORED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', metadata: { restoredVersion: version, newVersion: nextVersion } } });
+    await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_VERSION_RESTORED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', metadata: { restoredVersion: version, newVersion: nextVersion } });
     return updated;
   });
 }
@@ -95,7 +118,7 @@ export async function transitionLeadRecord({ id, to, actorId, reason }: { id: st
     const nextStatus = transitionLead(current.status as LeadStatus, to);
     const updated = await transaction.lead.update({ where: { id }, data: { status: nextStatus } });
     await transaction.activity.create({ data: { leadId: id, actorId, action: 'LEAD_STATUS_CHANGED', details: { from: current.status, to: nextStatus, reason } } });
-    await transaction.auditLog.create({ data: { actorId, action: 'LEAD_STATUS_CHANGED', targetType: 'Lead', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: nextStatus } } });
+    await transaction.auditLog.create({ data: { actorId, action: 'LEAD_STATUS_CHANGED', targetType: 'Lead', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: nextStatus } });
     return updated;
   });
 }
