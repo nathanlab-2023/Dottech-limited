@@ -20,3 +20,4 @@ export * from './crm';
 export * from './projects';
 export * from './notifications';
 export * from './analytics';
+export * from './settings';
