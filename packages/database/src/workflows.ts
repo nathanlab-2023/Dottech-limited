@@ -1,7 +1,85 @@
+import type { ContentStatus, LeadStatus } from '@dottech/types';
+import { transitionContent, transitionLead } from '@dottech/utils';
 import { getDatabase } from './index';
-import type { ContentStatus, LeadStatus } from '@prisma/client';
 
-// ... existing workflow helpers ...
+export async function getLeadRecord(id: string) {
+  const database = getDatabase();
+  return database.lead.findUnique({ where: { id }, include: { contact: true, organization: true, owner: true, enquiry: true, activities: { orderBy: { createdAt: 'desc' } } } });
+}
+
+export async function getContentRecord(id: string) {
+  const database = getDatabase();
+  return database.content.findUnique({ where: { id }, include: { author: true, versions: { orderBy: { version: 'desc' } } } });
+}
+
+export async function listAuditLogs({ search, page = 1, pageSize = 50 }: { search?: string; page?: number; pageSize?: number }) {
+  const database = getDatabase();
+  const where = search ? { OR: [{ action: { contains: search, mode: 'insensitive' as const } }, { targetType: { contains: search, mode: 'insensitive' as const } }, { targetId: { contains: search, mode: 'insensitive' as const } }] } : {};
+  const [items, total] = await Promise.all([database.auditLog.findMany({ where, include: { actor: true }, orderBy: { createdAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize }), database.auditLog.count({ where })]);
+  return { items, total, page, pageSize };
+}
+
+export async function listLeadRecords({ search, status, page = 1, pageSize = 25 }: { search?: string; status?: LeadStatus; page?: number; pageSize?: number }) {
+  const database = getDatabase();
+  const where = { ...(status ? { status } : {}), ...(search ? { OR: [{ id: { contains: search, mode: 'insensitive' as const } }, { serviceInterest: { contains: search, mode: 'insensitive' as const } }, { organization: { name: { contains: search, mode: 'insensitive' as const } } }] } : {}) };
+  const [items, total] = await Promise.all([database.lead.findMany({ where, include: { organization: true, owner: true, contact: true }, orderBy: { createdAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize }), database.lead.count({ where })]);
+  return { items, total, page, pageSize };
+}
+
+export async function createLeadRecord({ name, email, phone, organization, serviceInterest, source, ownerId, followUpAt, actorId }: { name: string; email: string; phone?: string; organization?: string; serviceInterest: string; source?: string; ownerId?: string; followUpAt?: Date; actorId: string }) {
+  const database = getDatabase();
+  return database.$transaction(async (transaction) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    let contact = await transaction.contact.findFirst({ where: { email: normalizedEmail } });
+    let organizationId: string | undefined;
+    if (organization?.trim()) {
+      const org = await transaction.organization.findFirst({ where: { name: organization.trim() } }) ?? await transaction.organization.create({ data: { name: organization.trim() } });
+      organizationId = org.id;
+    }
+    if (contact) {
+      contact = await transaction.contact.update({ where: { id: contact.id }, data: { name: name.trim(), phone: phone?.trim() || contact.phone, organizationId: organizationId ?? contact.organizationId } });
+      organizationId = organizationId ?? contact.organizationId ?? undefined;
+    } else {
+      contact = await transaction.contact.create({ data: { name: name.trim(), email: normalizedEmail, phone: phone?.trim() || undefined, organizationId } });
+    }
+    const lead = await transaction.lead.create({ data: { contactId: contact.id, organizationId, serviceInterest: serviceInterest.trim(), source: source?.trim() || undefined, ownerId, followUpAt } });
+    await transaction.activity.create({ data: { leadId: lead.id, actorId, action: 'LEAD_CREATED', details: { source: source?.trim() || null } } });
+    await transaction.auditLog.create({ data: { actorId, action: 'LEAD_CREATED', targetType: 'Lead', targetId: lead.id, outcome: 'SUCCESS', metadata: { email: normalizedEmail, serviceInterest: lead.serviceInterest } } });
+    return lead;
+  });
+}
+
+export async function listContentRecords({ search, status, page = 1, pageSize = 25 }: { search?: string; status?: ContentStatus; page?: number; pageSize?: number }) {
+  const database = getDatabase();
+  const where = { ...(status ? { status } : {}), ...(search ? { OR: [{ id: { contains: search, mode: 'insensitive' as const } }, { title: { contains: search, mode: 'insensitive' as const } }, { slug: { contains: search, mode: 'insensitive' as const } }] } : {}) };
+  const [items, total] = await Promise.all([database.content.findMany({ where, include: { author: true }, orderBy: { updatedAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize }), database.content.count({ where })]);
+  return { items, total, page, pageSize };
+}
+
+export async function createContentRecord({ type, title, slug, body, authorId }: { type: string; title: string; slug: string; body?: Record<string, unknown>; authorId: string }) {
+  const database = getDatabase();
+  return database.$transaction(async (transaction) => {
+    const content = await transaction.content.create({ data: { type: type.trim(), title: title.trim(), slug: slug.trim().toLowerCase(), body: body ?? {}, authorId } });
+    await transaction.contentVersion.create({ data: { contentId: content.id, version: content.version, body: content.body ?? {} } });
+    await transaction.auditLog.create({ data: { actorId: authorId, action: 'CONTENT_CREATED', targetType: 'Content', targetId: content.id, outcome: 'SUCCESS', metadata: { title: content.title, type: content.type, version: content.version } } });
+    return content;
+  });
+}
+
+export async function updateContentRecord({ id, type, title, slug, body, actorId }: { id: string; type: string; title: string; slug: string; body?: Record<string, unknown>; actorId: string }) {
+  const database = getDatabase();
+  return database.$transaction(async (transaction) => {
+    const current = await transaction.content.findUnique({ where: { id } });
+    if (!current) throw new Error('Content record not found.');
+    const nextVersion = current.version + 1;
+    const updated = await transaction.content.update({ where: { id }, data: { type: type.trim(), title: title.trim(), slug: slug.trim().toLowerCase(), body: body ?? {}, version: nextVersion } });
+    await transaction.contentVersion.create({ data: { contentId: id, version: nextVersion, body: updated.body ?? {} } });
+    await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_UPDATED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', metadata: { fromVersion: current.version, toVersion: nextVersion } } });
+    return updated;
+  });
+}
+
+const reasonRequiredContent = new Set<ContentStatus>(['CHANGES_REQUESTED', 'UNPUBLISHED', 'ARCHIVED']);
 
 export async function transitionContentRecord({ id, from, to, actorId, reason }: { id: string; from?: ContentStatus; to: ContentStatus; actorId?: string; reason?: string }) {
   const database = getDatabase();
@@ -9,8 +87,9 @@ export async function transitionContentRecord({ id, from, to, actorId, reason }:
     const current = await transaction.content.findUnique({ where: { id } });
     if (!current) throw new Error('Content record not found.');
     if (from && current.status !== from) throw new Error(`Content is currently ${current.status}, not ${from}. Refresh and try again.`);
+    if (reasonRequiredContent.has(to) && !reason?.trim()) throw new Error(`A reason is required to move content to ${to}.`);
     const nextStatus = transitionContent(current.status as ContentStatus, to);
-    const updated = await transaction.content.update({ where: { id }, data: { status: nextStatus, version: { increment: 1 } } });
+    const updated = await transaction.content.update({ where: { id }, data: { status: nextStatus, version: { increment: 1 }, publishedAt: nextStatus === 'PUBLISHED' ? new Date() : nextStatus === 'UNPUBLISHED' ? null : undefined } });
     await transaction.contentVersion.create({ data: { contentId: id, version: updated.version, body: updated.body ?? {} } });
     await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_STATUS_CHANGED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: nextStatus, version: updated.version } } });
     return updated;
