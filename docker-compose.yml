@@ -187,6 +187,7 @@ services:
 volumes:
   postgres_data:
   crm_postgres_data:
+  crm_minio_data:
 
 networks:
   dottech:
