@@ -1,12 +1,12 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { assertIntakePayload, isContentStatus, isLeadStatus } from '@dottech/validators';
-import { authenticateCredentials, createContentRecord, createLeadRecord, createPublicConsultation, createPublicEnquiry, createStaffUser, disableStaffUser, getAnalyticsSummary, getContentRecord, getLeadRecord, getSessionUser, getOrganization, getProject, listAuditLogs, listConsultations, listContacts, listContentRecords, listEnquiries, listLeadRecords, listNotificationTemplates, listNotifications, listOrganizations, listProjects, listUsers, recordAnalyticsEvent, retryNotification, revokeSession, transitionContentRecord, transitionLeadRecord, updateContentRecord, updateMilestone } from '@dottech/database';
+import { authenticateCredentials, createContentRecord, createLeadRecord, createPublicConsultation, createPublicEnquiry, createStaffUser, disableStaffUser, getAnalyticsSummary, getContentRecord, getLeadRecord, getSessionUser, getOrganization, getProject, listAdminSettings, listAuditLogs, listConsultations, listContacts, listContentRecords, listEnquiries, listLeadRecords, listNotificationTemplates, listNotifications, listOrganizations, listProjects, listUsers, recordAnalyticsEvent, retryNotification, revokeSession, transitionContentRecord, transitionLeadRecord, updateAdminSettings, updateContentRecord, updateMilestone } from '@dottech/database';
 import { assertCan } from '@dottech/auth';
 
 const port = Number(process.env.PORT ?? 4000);
 
 function send(response: ServerResponse, status: number, body: unknown, headers: Record<string, string> = {}) {
-  response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': process.env.CORS_ORIGIN ?? 'http://localhost:3001', 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'GET,POST,PUT,OPTIONS', ...headers });
+  response.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': process.env.CORS_ORIGIN ?? 'http://localhost:3001', 'access-control-allow-headers': 'content-type, authorization', 'access-control-allow-methods': 'GET,POST,PUT,PATCH,OPTIONS', ...headers });
   response.end(JSON.stringify(body));
 }
 
@@ -111,6 +111,16 @@ async function handle(request: IncomingMessage, response: ServerResponse) {
   if (request.method === 'GET' && url.pathname === '/v1/audit') {
     try { const user = await requireUser(request); assertCan(user.role, 'audit', 'read'); return send(response, 200, await listAuditLogs({ search: url.searchParams.get('search') ?? undefined, page: Math.max(1, Number(url.searchParams.get('page') ?? 1)) })); }
     catch (error) { return send(response, (error as { status?: number }).status ?? (error instanceof Error && /DATABASE_URL|database/i.test(error.message) ? 503 : 403), { error: error instanceof Error ? error.message : 'Unable to load audit history.' }); }
+  }
+
+  if (request.method === 'GET' && url.pathname === '/v1/settings') {
+    try { const user = await requireUser(request); assertCan(user.role, 'settings', 'read'); return send(response, 200, { items: await listAdminSettings(url.searchParams.get('category') ?? undefined) }); }
+    catch (error) { return send(response, (error as { status?: number }).status ?? (error instanceof Error && /DATABASE_URL|database/i.test(error.message) ? 503 : 403), { error: error instanceof Error ? error.message : 'Unable to load settings.' }); }
+  }
+
+  if (request.method === 'PATCH' && url.pathname === '/v1/settings') {
+    try { const user = await requireUser(request); assertCan(user.role, 'settings', 'update'); const body = await readJson(request); const updates = body.updates && typeof body.updates === 'object' && !Array.isArray(body.updates) ? body.updates as Record<string, unknown> : {}; return send(response, 200, { items: await updateAdminSettings({ updates, actorId: user.id }) }); }
+    catch (error) { return send(response, (error as { status?: number }).status ?? (error instanceof Error && /DATABASE_URL|database/i.test(error.message) ? 503 : 400), { error: error instanceof Error ? error.message : 'Unable to update settings.' }); }
   }
 
   if (request.method === 'GET' && url.pathname === '/v1/users') {
