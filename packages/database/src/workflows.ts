@@ -81,12 +81,12 @@ export async function updateContentRecord({ id, type, title, slug, body, actorId
 
 const reasonRequiredContent = new Set<ContentStatus>(['CHANGES_REQUESTED', 'UNPUBLISHED', 'ARCHIVED']);
 
-export async function transitionContentRecord({ id, from, to, actorId, reason }: { id: string; from: ContentStatus; to: ContentStatus; actorId?: string; reason?: string }) {
+export async function transitionContentRecord({ id, from, to, actorId, reason }: { id: string; from?: ContentStatus; to: ContentStatus; actorId?: string; reason?: string }) {
   const database = getDatabase();
   return database.$transaction(async (transaction) => {
     const current = await transaction.content.findUnique({ where: { id } });
     if (!current) throw new Error('Content record not found.');
-    if (current.status !== from) throw new Error(`Content is currently ${current.status}, not ${from}. Refresh and try again.`);
+    if (from && current.status !== from) throw new Error(`Content is currently ${current.status}, not ${from}. Refresh and try again.`);
     if (reasonRequiredContent.has(to) && !reason?.trim()) throw new Error(`A reason is required to move content to ${to}.`);
     const nextStatus = transitionContent(current.status as ContentStatus, to);
     const updated = await transaction.content.update({ where: { id }, data: { status: nextStatus, version: { increment: 1 }, publishedAt: nextStatus === 'PUBLISHED' ? new Date() : nextStatus === 'UNPUBLISHED' ? null : undefined } });
@@ -111,12 +111,12 @@ export async function restoreContentVersion({ id, version, actorId }: { id: stri
   });
 }
 
-export async function transitionLeadRecord({ id, from, to, actorId, reason }: { id: string; from: LeadStatus; to: LeadStatus; actorId?: string; reason?: string }) {
+export async function transitionLeadRecord({ id, from, to, actorId, reason }: { id: string; from?: LeadStatus; to: LeadStatus; actorId?: string; reason?: string }) {
   const database = getDatabase();
   return database.$transaction(async (transaction) => {
     const current = await transaction.lead.findUnique({ where: { id } });
     if (!current) throw new Error('Lead record not found.');
-    if (current.status !== from) throw new Error(`Lead is currently ${current.status}, not ${from}. Refresh and try again.`);
+    if (from && current.status !== from) throw new Error(`Lead is currently ${current.status}, not ${from}. Refresh and try again.`);
     const nextStatus = transitionLead(current.status as LeadStatus, to);
     const updated = await transaction.lead.update({ where: { id }, data: { status: nextStatus } });
     await transaction.activity.create({ data: { leadId: id, actorId, action: 'LEAD_STATUS_CHANGED', details: { from: current.status, to: nextStatus, reason } } });
