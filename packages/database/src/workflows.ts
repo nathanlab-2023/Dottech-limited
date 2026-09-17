@@ -68,7 +68,7 @@ export async function createContentRecord({ type, title, slug, body, authorId }:
     const jsonBody = (body ?? {}) as Prisma.InputJsonValue;
     const content = await transaction.content.create({ data: { type: type.trim(), title: title.trim(), slug: slug.trim().toLowerCase(), body: jsonBody, authorId } });
     await transaction.contentVersion.create({ data: { contentId: content.id, version: content.version, body: (content.body ?? {}) as Prisma.InputJsonValue } });
-    await transaction.auditLog.create({ data: { actorId: authorId, action: 'CONTENT_CREATED', targetType: 'Content', targetId: content.id, outcome: 'SUCCESS', metadata: { title: content.title, type: content.type, version: content.version } } });
+    await transaction.auditLog.create({ data: { actorId: authorId, action: 'CONTENT_CREATED', targetType: 'Content', targetId: content.id, outcome: 'SUCCESS', metadata: { title: content.title, type: content.type, version: content.version } });
     return content;
   });
 }
@@ -81,13 +81,18 @@ export async function updateContentRecord({ id, type, title, slug, body, actorId
     const nextVersion = current.version + 1;
     const jsonBody = (body ?? {}) as Prisma.InputJsonValue;
     const updated = await transaction.content.update({ where: { id }, data: { type: type.trim(), title: title.trim(), slug: slug.trim().toLowerCase(), body: jsonBody, version: nextVersion } });
-    await transaction.contentVersion.create({ data: { contentId: id, version: nextVersion, body: (updated.body ?? {}) as Prisma.InputJsonValue } });
+    await transaction.contentVersion.create({ data: { contentId: id, version: nextVersion, body: (updated.body ?? {}) as Prisma.InputJsonValue });
     await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_UPDATED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', metadata: { fromVersion: current.version, toVersion: nextVersion } });
     return updated;
   });
 }
 
 const reasonRequiredContent = new Set<ContentStatus>(['CHANGES_REQUESTED', 'UNPUBLISHED', 'ARCHIVED']);
+
+function testimonialConsentConfirmed(body: Prisma.JsonValue | null) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return false;
+  return (body as Prisma.JsonObject).consentConfirmed === true;
+}
 
 export async function transitionContentRecord({ id, from, to, actorId, reason }: { id: string; from?: ContentStatus; to: ContentStatus; actorId?: string; reason?: string }) {
   const database = getDatabase();
@@ -96,6 +101,9 @@ export async function transitionContentRecord({ id, from, to, actorId, reason }:
     if (!current) throw new Error('Content record not found.');
     if (from && current.status !== from) throw new Error(`Content is currently ${current.status}, not ${from}. Refresh and try again.`);
     if (reasonRequiredContent.has(to) && !reason?.trim()) throw new Error(`A reason is required to move content to ${to}.`);
+    if (to === 'PUBLISHED' && current.type === 'TESTIMONIAL' && !testimonialConsentConfirmed(current.body as Prisma.JsonValue | null)) {
+      throw new Error('A testimonial cannot be published until consent is confirmed.');
+    }
     const nextStatus = transitionContent(current.status as ContentStatus, to);
     const updated = await transaction.content.update({ where: { id }, data: { status: nextStatus, version: { increment: 1 }, publishedAt: nextStatus === 'PUBLISHED' ? new Date() : nextStatus === 'UNPUBLISHED' ? null : undefined } });
     await transaction.contentVersion.create({ data: { contentId: id, version: updated.version, body: (updated.body ?? {}) as Prisma.InputJsonValue } });
