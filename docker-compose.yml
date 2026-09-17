@@ -79,44 +79,121 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     volumes:
-      - dottech-postgres:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
+    expose: ["5432"]
     networks: [dottech]
 
+  # --------------------------------------------------------------------------
+  # Dot Tech CRM / NextCRM
+  # --------------------------------------------------------------------------
+  crm:
+    build:
+      context: ./apps/crm
+      dockerfile: Dockerfile
+    container_name: dottech-crm
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      DATABASE_URL: postgresql://${CRM_POSTGRES_USER:-nextcrm}:${CRM_POSTGRES_PASSWORD:-change-me}@crm-postgres:5432/${CRM_POSTGRES_DB:-nextcrm}
+      DB_HOST: crm-postgres
+      DB_PORT: "5432"
+      DB_USER: ${CRM_POSTGRES_USER:-nextcrm}
+      DB_PASSWORD: ${CRM_POSTGRES_PASSWORD:-change-me}
+      DB_NAME: ${CRM_POSTGRES_DB:-nextcrm}
+      BETTER_AUTH_URL: https://crm.dottechlimited.com
+      BETTER_AUTH_SECRET: ${CRM_BETTER_AUTH_SECRET:-change-me-before-production}
+      EMAIL_ENCRYPTION_KEY: ${CRM_EMAIL_ENCRYPTION_KEY:-0000000000000000000000000000000000000000000000000000000000000000}
+      MINIO_ENDPOINT: http://crm-minio:9000
+      NEXT_PUBLIC_MINIO_ENDPOINT: http://crm-minio:9000
+      MINIO_PORT: "9000"
+      MINIO_BUCKET: ${CRM_MINIO_BUCKET:-nextcrm}
+      MINIO_USE_SSL: "false"
+      MINIO_ACCESS_KEY: ${CRM_MINIO_ROOT_USER:-nextcrm}
+      MINIO_SECRET_KEY: ${CRM_MINIO_ROOT_PASSWORD:-change-me}
+      INNGEST_DEV: "1"
+      INNGEST_ID: nextcrm
+      INNGEST_APP_NAME: NextCRM
+      INNGEST_EVENT_KEY: ${CRM_INNGEST_EVENT_KEY:-local}
+      INNGEST_SIGNING_KEY: ${CRM_INNGEST_SIGNING_KEY:-}
+      INNGEST_BASE_URL: http://crm-inngest:8288
+      NEXT_PUBLIC_APP_NAME: Dot Tech CRM
+      NEXT_PUBLIC_APP_URL: https://crm.dottechlimited.com
+      TEST_USER_EMAIL: ${CRM_ADMIN_EMAIL:-admin@dottechlimited.com}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-sk-placeholder-replace-to-enable-ai}
+      RESEND_API_KEY: ${RESEND_API_KEY:-re_placeholder_replace_to_enable_email}
+      GOOGLE_ID: ${GOOGLE_ID:-}
+      GOOGLE_SECRET: ${GOOGLE_SECRET:-}
+      FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}
+      E2B_API_KEY: ${E2B_API_KEY:-}
+    expose: ["3000"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.dottech-crm.rule=Host(`crm.dottechlimited.com`)
+      - traefik.http.routers.dottech-crm.entrypoints=websecure
+      - traefik.http.routers.dottech-crm.tls.certresolver=letsencrypt
+      - traefik.http.services.dottech-crm.loadbalancer.server.port=3000
+    depends_on:
+      crm-postgres:
+        condition: service_healthy
+      crm-minio:
+        condition: service_healthy
+      crm-inngest:
+        condition: service_started
+    networks: [dottech-crm, proxy]
+
   crm-postgres:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg17
     container_name: dottech-crm-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: nextcrm
-      POSTGRES_USER: nextcrm
-      POSTGRES_PASSWORD: nextcrm
+      POSTGRES_USER: ${CRM_POSTGRES_USER:-nextcrm}
+      POSTGRES_PASSWORD: ${CRM_POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: ${CRM_POSTGRES_DB:-nextcrm}
     volumes:
-      - dottech-crm-postgres:/var/lib/postgresql/data
-    networks: [dottech]
+      - crm_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${CRM_POSTGRES_USER:-nextcrm} -d ${CRM_POSTGRES_DB:-nextcrm}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [dottech-crm]
 
   crm-minio:
     image: minio/minio:latest
     container_name: dottech-crm-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${CRM_MINIO_ROOT_USER:-nextcrm}
+      MINIO_ROOT_PASSWORD: ${CRM_MINIO_ROOT_PASSWORD:-change-me}
     volumes:
-      - dottech-crm-minio:/data
-    networks: [dottech]
+      - crm_minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [dottech-crm]
 
-  crm:
-    build:
-      context: ./apps/crm
-    container_name: dottech-crm
+  crm-inngest:
+    image: inngest/inngest:latest
+    container_name: dottech-crm-inngest
     restart: unless-stopped
-    depends_on: [crm-postgres, crm-minio]
-    networks: [dottech, proxy]
+    command: ["inngest", "dev", "-u", "http://crm:3000/api/inngest"]
+    networks: [dottech-crm]
 
 volumes:
-  dottech-postgres:
-  dottech-crm-postgres:
-  dottech-crm-minio:
+  postgres_data:
+  crm_postgres_data:
+  crm_minio_data:
 
 networks:
   dottech:
+    driver: bridge
+  dottech-crm:
+    driver: bridge
   proxy:
     external: true
