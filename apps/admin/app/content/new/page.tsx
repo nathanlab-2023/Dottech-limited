@@ -18,7 +18,7 @@ export default function NewContentPage() {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault(); setBusy(true); setError('');
     try {
-      const body = testimonial ? { personName: form.personName, jobTitle: form.jobTitle, organization: form.organization, quote: form.quote } : { markdown: form.body };
+      const body = testimonial ? { personName: form.personName, jobTitle: form.jobTitle, organization: form.organization, quote: form.quote, consentConfirmed: true } : { markdown: form.body };
       const response = await fetch('/api/content', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: form.type, title: form.title || (testimonial ? `${form.personName} — ${form.organization}` : ''), slug: form.slug || slugify(form.title || `${form.personName}-${form.organization}`), body }) });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? 'Unable to create content.');
@@ -42,7 +42,6 @@ export default function NewContentPage() {
           <label className="mt-5 block"><span className="mb-2 block text-xs uppercase tracking-[.14em] text-white/40">Organization</span><input required value={form.organization} onChange={(e) => setForm({ ...form, organization: e.target.value })} className="admin-input" /></label>
           <label className="mt-5 block"><span className="mb-2 block text-xs uppercase tracking-[.14em] text-white/40">Quote</span><textarea required value={form.quote} onChange={(e) => setForm({ ...form, quote: e.target.value })} rows={8} placeholder="Paste the approved client testimonial…" className="admin-input resize-y leading-7" /></label>
           <label className="mt-5 flex items-start gap-3 rounded-[12px] border border-white/10 bg-black/10 p-4 text-sm text-white/65"><input type="checkbox" required className="mt-1" /> I confirm this testimonial has client approval/consent for publication.</label>
-          <input type="hidden" value={form.title} />
         </> : <><label className="mt-5 block"><span className="mb-2 block text-xs uppercase tracking-[.14em] text-white/40">Title</span><input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value, slug: form.slug || slugify(e.target.value) })} className="admin-input text-lg" /></label><label className="mt-5 block"><span className="mb-2 block text-xs uppercase tracking-[.14em] text-white/40">Body</span><textarea value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} rows={16} placeholder="Write the editorial body or structured content payload…" className="admin-input resize-y leading-7" /></label></>}
       </section>
       <div className="flex flex-wrap justify-end gap-3"><Link href={testimonial ? '/testimonials' : '/content'} className="rounded-[12px] border border-white/10 px-5 py-3 text-sm text-white/60 hover:text-white">Cancel</Link><button disabled={busy} className="rounded-[12px] bg-dot-green px-5 py-3 text-sm font-semibold text-[#0d1010] disabled:opacity-50">{busy ? 'Creating…' : 'Create draft'}</button></div>
