@@ -174,12 +174,15 @@ model Content {
   status      ContentStatus @default(DRAFT)
   version     Int           @default(1)
   authorId    String
+  projectId   String?
   publishedAt DateTime?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   author      User          @relation(fields: [authorId], references: [id])
+  project     Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
   versions    ContentVersion[]
   @@index([type, status])
+  @@index([projectId])
 }
 
 model ContentVersion {
@@ -198,8 +201,8 @@ model Activity {
   actorId   String?
   action    String
   details   Json?
-  createdAt DateTime @default(now())
-  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  lead      Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
   @@index([leadId, createdAt])
 }
 
@@ -258,7 +261,8 @@ model Project {
   organization   Organization? @relation(fields: [organizationId], references: [id])
   milestones     ProjectMilestone[]
   services       ProjectService[]
-  industries    ProjectIndustry[]
+  industries     ProjectIndustry[]
+  caseStudies   Content[]
 }
 
 model ProjectService {
@@ -283,10 +287,10 @@ model ProjectMilestone {
   id          String          @id @default(cuid())
   projectId   String
   title       String
-  status      MilestoneStatus  @default(PLANNED)
+  status      MilestoneStatus @default(PLANNED)
   dueAt       DateTime?
   completedAt DateTime?
-  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project     Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
   @@index([projectId, status])
 }
 
