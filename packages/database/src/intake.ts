@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { Prisma } from '@prisma/client';
 import { getDatabase } from './index';
 
 type AttributionInput = {
@@ -39,7 +40,7 @@ export async function listConsultations({ search, status, page = 1, pageSize = 2
   return { items, total, page, pageSize };
 }
 
-async function findOrCreateContact(transaction: any, input: { name: string; email: string; phone?: string; organization?: string }) {
+async function findOrCreateContact(transaction: Prisma.TransactionClient, input: { name: string; email: string; phone?: string; organization?: string }) {
   const email = input.email.trim().toLowerCase();
   const existing = await transaction.contact.findFirst({ where: { email } });
   if (existing) return existing;
