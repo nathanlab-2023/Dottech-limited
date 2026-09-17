@@ -34,7 +34,7 @@ export async function listEnquiries({ search, page = 1, pageSize = 25 }: { searc
 
 export async function listConsultations({ search, status, page = 1, pageSize = 25 }: { search?: string; status?: string; page?: number; pageSize?: number }) {
   const database = getDatabase();
-  const where = { ...(status ? { status: status as never } : {}), ...(search ? { OR: [{ reference: { contains: search, mode: 'insensitive' as const } }, { objective: { contains: search, mode: 'insensitive' as const } }, { contact: { email: { contains: search, mode: 'insensitive' as const } } }, { organization: { name: { contains: search, mode: 'insensitive' as const } } }] } : {}) };
+  const where = { ...(status ? { status: status as never } : {}), ...(search ? { OR: [{ reference: { contains: search, mode: 'insensitive' as const } }, { serviceInterest: { contains: search, mode: 'insensitive' as const } }, { objective: { contains: search, mode: 'insensitive' as const } }, { contact: { email: { contains: search, mode: 'insensitive' as const } } }, { organization: { name: { contains: search, mode: 'insensitive' as const } } }] } : {}) };
   const [items, total] = await Promise.all([database.consultation.findMany({ where, include: { contact: true, organization: true }, orderBy: { createdAt: 'desc' }, skip: (page - 1) * pageSize, take: pageSize }), database.consultation.count({ where })]);
   return { items, total, page, pageSize };
 }
@@ -63,13 +63,14 @@ export async function createPublicEnquiry(input: { name: string; email: string; 
   });
 }
 
-export async function createPublicConsultation(input: { name: string; email: string; phone?: string; organization?: string; objective: string; timing?: string } & AttributionInput) {
+export async function createPublicConsultation(input: { name: string; email: string; phone?: string; organization?: string; serviceInterest?: string; objective: string; timing?: string } & AttributionInput) {
   const database = getDatabase();
   const source = attribution(input);
+  const serviceInterest = input.serviceInterest?.trim() || 'Not specified';
   return database.$transaction(async (transaction) => {
     const contact = await findOrCreateContact(transaction, input);
-    const consultation = await transaction.consultation.create({ data: { reference: `CON-${randomUUID().slice(0, 8).toUpperCase()}`, contactId: contact.id, organizationId: contact.organizationId, objective: input.objective.trim(), timing: input.timing?.trim(), ...source } });
-    await transaction.auditLog.create({ data: { action: 'PUBLIC_CONSULTATION_CREATED', targetType: 'Consultation', targetId: consultation.id, outcome: 'SUCCESS', metadata: { reference: consultation.reference, source: source.source, medium: source.medium, campaign: source.campaign, landingPage: source.landingPage } } });
+    const consultation = await transaction.consultation.create({ data: { reference: `CON-${randomUUID().slice(0, 8).toUpperCase()}`, contactId: contact.id, organizationId: contact.organizationId, serviceInterest, objective: input.objective.trim(), timing: input.timing?.trim(), ...source } });
+    await transaction.auditLog.create({ data: { action: 'PUBLIC_CONSULTATION_CREATED', targetType: 'Consultation', targetId: consultation.id, outcome: 'SUCCESS', metadata: { reference: consultation.reference, serviceInterest, source: source.source, medium: source.medium, campaign: source.campaign, landingPage: source.landingPage } } });
     return consultation;
   });
 }
