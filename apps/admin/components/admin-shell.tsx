@@ -9,8 +9,7 @@ type SessionUser = { id: string; email: string; name: string; role: string };
 type NavItem = { label: string; href: string; group: 'Workspace' | 'Website' | 'Operations' | 'Insights' | 'Administration' };
 const navigation: NavItem[] = [
   { label: 'Overview', href: '/dashboard', group: 'Workspace' },
-  { label: 'Content', href: '/content', group: 'Website' },
-  { label: 'Testimonials', href: '/testimonials', group: 'Website' },
+  { label: 'Content', href: '/content', group: 'Website' }, { label: 'Services', href: '/services', group: 'Website' }, { label: 'Industries', href: '/industries', group: 'Website' }, { label: 'Testimonials', href: '/testimonials', group: 'Website' },
   { label: 'Leads', href: '/leads', group: 'Operations' }, { label: 'Organizations', href: '/organizations', group: 'Operations' }, { label: 'Contacts', href: '/contacts', group: 'Operations' }, { label: 'Enquiries', href: '/enquiries', group: 'Operations' }, { label: 'Consultations', href: '/consultations', group: 'Operations' }, { label: 'Projects & milestones', href: '/projects', group: 'Operations' },
   { label: 'Analytics', href: '/analytics', group: 'Insights' }, { label: 'Notifications', href: '/notifications', group: 'Insights' }, { label: 'Audit history', href: '/audit', group: 'Insights' },
   { label: 'Users & roles', href: '/users', group: 'Administration' }, { label: 'Settings', href: '/settings', group: 'Administration' },
