@@ -17,7 +17,7 @@ export async function getAnalyticsSummary({ since }: { since: Date }) {
     database.notification.groupBy({ by: ['status'], _count: { _all: true } }),
     database.lead.findMany({ where: { createdAt: { gte: since } }, select: { source: true, medium: true, campaign: true, serviceInterest: true } }),
     database.enquiry.findMany({ where: { createdAt: { gte: since } }, select: { source: true, medium: true, campaign: true, serviceInterest: true } }),
-    database.consultation.findMany({ where: { createdAt: { gte: since } }, select: { source: true, medium: true, campaign: true } }),
+    database.consultation.findMany({ where: { createdAt: { gte: since } }, select: { source: true, medium: true, campaign: true, serviceInterest: true } }),
   ]);
 
   const byName = Object.entries(events.reduce<Record<string, number>>((counts, event) => {
@@ -45,9 +45,9 @@ export async function getAnalyticsSummary({ since }: { since: Date }) {
     return counts;
   }, {})).map(([campaign, count]) => ({ campaign, count })).sort((a, b) => b.count - a.count).slice(0, 10);
 
-  const byService = Object.entries([...leadAttribution, ...enquiryAttribution].reduce<Record<string, number>>((counts, item) => {
+  const byService = Object.entries(acquisition.reduce<Record<string, number>>((counts, item) => {
     const service = item.serviceInterest.trim();
-    if (service) counts[service] = (counts[service] ?? 0) + 1;
+    if (service && service !== 'Not specified') counts[service] = (counts[service] ?? 0) + 1;
     return counts;
   }, {})).map(([service, count]) => ({ service, count })).sort((a, b) => b.count - a.count).slice(0, 10);
 
