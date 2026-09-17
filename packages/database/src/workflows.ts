@@ -57,6 +57,11 @@ export async function listContentRecords({ search, status, page = 1, pageSize = 
   return { items, total, page, pageSize };
 }
 
+export async function listPublishedContent({ type, limit = 6 }: { type?: string; limit?: number }) {
+  const database = getDatabase();
+  return database.content.findMany({ where: { status: 'PUBLISHED', ...(type ? { type: type.trim() } : {}) }, orderBy: [{ publishedAt: 'desc' }, { updatedAt: 'desc' }], take: Math.min(20, Math.max(1, limit)) });
+}
+
 export async function createContentRecord({ type, title, slug, body, authorId }: { type: string; title: string; slug: string; body?: Record<string, unknown>; authorId: string }) {
   const database = getDatabase();
   return database.$transaction(async (transaction) => {
@@ -77,7 +82,7 @@ export async function updateContentRecord({ id, type, title, slug, body, actorId
     const jsonBody = (body ?? {}) as Prisma.InputJsonValue;
     const updated = await transaction.content.update({ where: { id }, data: { type: type.trim(), title: title.trim(), slug: slug.trim().toLowerCase(), body: jsonBody, version: nextVersion } });
     await transaction.contentVersion.create({ data: { contentId: id, version: nextVersion, body: (updated.body ?? {}) as Prisma.InputJsonValue } });
-    await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_UPDATED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', metadata: { fromVersion: current.version, toVersion: nextVersion } } });
+    await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_UPDATED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', metadata: { fromVersion: current.version, toVersion: nextVersion } });
     return updated;
   });
 }
@@ -94,7 +99,7 @@ export async function transitionContentRecord({ id, from, to, actorId, reason }:
     const nextStatus = transitionContent(current.status as ContentStatus, to);
     const updated = await transaction.content.update({ where: { id }, data: { status: nextStatus, version: { increment: 1 }, publishedAt: nextStatus === 'PUBLISHED' ? new Date() : nextStatus === 'UNPUBLISHED' ? null : undefined } });
     await transaction.contentVersion.create({ data: { contentId: id, version: updated.version, body: (updated.body ?? {}) as Prisma.InputJsonValue } });
-    await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_STATUS_CHANGED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: nextStatus, version: updated.version } } });
+    await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_STATUS_CHANGED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: nextStatus, version: updated.version } });
     return updated;
   });
 }
@@ -110,7 +115,7 @@ export async function restoreContentVersion({ id, version, actorId }: { id: stri
     const restoredBody = (saved.body ?? {}) as Prisma.InputJsonValue;
     const updated = await transaction.content.update({ where: { id }, data: { body: restoredBody, version: nextVersion } });
     await transaction.contentVersion.create({ data: { contentId: id, version: nextVersion, body: restoredBody } });
-    await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_VERSION_RESTORED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', metadata: { restoredVersion: version, newVersion: nextVersion } } });
+    await transaction.auditLog.create({ data: { actorId, action: 'CONTENT_VERSION_RESTORED', targetType: 'Content', targetId: id, outcome: 'SUCCESS', metadata: { restoredVersion: version, newVersion: nextVersion } });
     return updated;
   });
 }
@@ -124,7 +129,7 @@ export async function transitionLeadRecord({ id, from, to, actorId, reason }: { 
     const nextStatus = transitionLead(current.status as LeadStatus, to);
     const updated = await transaction.lead.update({ where: { id }, data: { status: nextStatus } });
     await transaction.activity.create({ data: { leadId: id, actorId, action: 'LEAD_STATUS_CHANGED', details: { from: current.status, to: nextStatus, reason } } });
-    await transaction.auditLog.create({ data: { actorId, action: 'LEAD_STATUS_CHANGED', targetType: 'Lead', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: nextStatus } } });
+    await transaction.auditLog.create({ data: { actorId, action: 'LEAD_STATUS_CHANGED', targetType: 'Lead', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: nextStatus } });
     return updated;
   });
 }
