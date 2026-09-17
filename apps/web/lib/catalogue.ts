@@ -47,7 +47,7 @@ function normalizeService(value: Record<string, unknown>): PublicService {
 }
 
 async function fetchCatalogue<T>(path: string, normalize: (value: Record<string, unknown>) => T): Promise<T[]> {
-  const response = await fetch(`${API_URL}${path}`, { next: { revalidate: 60 } });
+  const response = await fetch(`${API_URL}${path}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(`Catalogue API returned ${response.status} for ${path}.`);
   const payload = (await response.json()) as { items?: unknown };
   if (!Array.isArray(payload.items)) throw new Error(`Catalogue API returned an invalid response for ${path}.`);
