@@ -2,9 +2,12 @@ import Link from 'next/link';
 import { Button } from '@dottech/ui/button';
 import { Card } from '@dottech/ui/card';
 import { SectionHeading } from '@dottech/ui/section-heading';
-import { services } from '@/lib/site-content';
+import { getPublishedServices } from '@/lib/catalogue';
 
-export default function ServicesPage() {
+export const revalidate = 60;
+
+export default async function ServicesPage() {
+  const services = await getPublishedServices();
   return (
     <main className="bg-dot-charcoal text-white">
       <section className="mx-auto max-w-7xl px-6 py-20 md:px-10 lg:px-12"><div className="max-w-4xl"><p className="text-xs font-semibold uppercase tracking-[0.28em] text-dot-green">Services</p><h1 className="mt-6 font-dot-brand text-5xl leading-none text-white md:text-6xl">Connected capabilities for modern organizations.</h1><p className="mt-6 max-w-2xl text-lg leading-8 text-white/65">Infrastructure, software, cybersecurity, AI, interior design, smart workplace integration and training—connected around your business priorities.</p></div></section>
