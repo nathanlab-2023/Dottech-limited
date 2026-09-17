@@ -41,7 +41,7 @@ export async function updateMilestone({ id, status, actorId, reason }: { id: str
     const milestones = await transaction.projectMilestone.findMany({ where: { projectId: current.projectId } });
     const progress = milestones.length ? Math.round((milestones.filter((item) => item.status === 'COMPLETE').length / milestones.length) * 100) : 0;
     await transaction.project.update({ where: { id: current.projectId }, data: { progress } });
-    await transaction.auditLog.create({ data: { actorId, action: 'PROJECT_MILESTONE_UPDATED', targetType: 'ProjectMilestone', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: status, projectId: current.projectId, progress } });
+    await transaction.auditLog.create({ data: { actorId, action: 'PROJECT_MILESTONE_UPDATED', targetType: 'ProjectMilestone', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: status, projectId: current.projectId, progress } } });
     return { milestone, progress };
   });
 }
