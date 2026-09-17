@@ -17,7 +17,9 @@ export function assertMaxLength(input: Record<string, unknown>, limits: Record<s
 }
 
 export function assertSlug(slug: string) {
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('Slug must contain lowercase letters, numbers and hyphens only.');
+  if (typeof slug !== 'string' || slug.length === 0 || slug.length > 100 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    throw new Error('Slug must contain lowercase letters, numbers and hyphens only and be at most 100 characters.');
+  }
 }
 
 export function assertIntakePayload(input: Record<string, unknown>, kind: 'enquiry' | 'consultation') {
