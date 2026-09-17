@@ -8,7 +8,7 @@ const capabilities = [
   { slug: 'artificial-intelligence-data', label: 'AI & Data', shortLabel: 'AI / DATA', description: 'Turn information into operational insight through analytics, automation and intelligent systems.', position: 'top' },
   { slug: 'cybersecurity', label: 'Cybersecurity', shortLabel: 'SECURITY', description: 'Protect critical operations with risk, monitoring, governance and response capability.', position: 'left' },
   { slug: 'software-cloud-digital', label: 'Software & Cloud', shortLabel: 'SOFTWARE', description: 'Modernize systems, workflows and cloud environments around how your organization works.', position: 'right' },
-  { slug: 'smart-workplace', label: 'Smart Workplace', shortLabel: 'WORKPLACE', description: 'Connect space, technology and people through intelligent workplace design.', position: 'bottom-right' },
+  { slug: 'interior-design', label: 'Interior Design', shortLabel: 'INTERIOR', description: 'Connect space, technology and people through intelligent workplace design.', position: 'bottom-right' },
   { slug: 'technology-infrastructure', label: 'Infrastructure', shortLabel: 'INFRASTRUCTURE', description: 'Build resilient foundations across connectivity, systems, hardware and integration.', position: 'bottom-left' },
   { slug: 'technical-training', label: 'Training & Capacity', shortLabel: 'TRAINING', description: 'Make transformation sustainable through practical learning and capability development.', position: 'bottom' },
 ] as const;
