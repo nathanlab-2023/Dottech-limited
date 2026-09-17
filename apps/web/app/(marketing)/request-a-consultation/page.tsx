@@ -1,7 +1,13 @@
 import { Card } from '@dottech/ui/card';
 import { ConsultationForm } from './consultation-form';
+import { getPublishedServices } from '@/lib/catalogue';
 
-export default function RequestConsultationPage() {
+export const revalidate = 60;
+
+export default async function RequestConsultationPage() {
+  const services = await getPublishedServices();
+  const serviceOptions = services.map((service) => ({ slug: service.slug, label: service.title }));
+
   return (
     <main className="bg-dot-charcoal text-white">
       <section className="mx-auto max-w-7xl px-6 py-20 md:px-10 lg:px-12">
@@ -20,12 +26,12 @@ export default function RequestConsultationPage() {
               <li>• Infrastructure modernization</li>
               <li>• Cybersecurity and compliance</li>
               <li>• Digital transformation</li>
-              <li>• Smart workplace design</li>
+              <li>• Interior design and smart workplace integration</li>
               <li>• AI and data capability</li>
             </ul>
           </Card>
 
-          <ConsultationForm />
+          <ConsultationForm serviceOptions={serviceOptions} />
         </div>
       </section>
     </main>
