@@ -143,6 +143,7 @@ model Consultation {
   reference       String         @unique
   organizationId  String?
   contactId       String?
+  serviceInterest String         @default("Not specified")
   objective       String
   timing          String?
   status          LeadStatus     @default(NEW)
