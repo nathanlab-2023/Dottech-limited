@@ -117,52 +117,77 @@ model Contact {
 }
 
 model Enquiry {
-  id             String        @id @default(cuid())
-  organizationId String?
-  contactId      String?
+  id              String        @id @default(cuid())
+  organizationId  String?
+  contactId       String?
   serviceInterest String
-  message        String
-  source         String?
-  createdAt      DateTime      @default(now())
-  organization   Organization? @relation(fields: [organizationId], references: [id])
-  contact        Contact?      @relation(fields: [contactId], references: [id])
-  lead           Lead?
+  message         String
+  source          String?
+  medium          String?
+  campaign        String?
+  content         String?
+  term            String?
+  landingPage     String?
+  referrer        String?
+  sessionKey      String?
+  createdAt       DateTime      @default(now())
+  organization    Organization? @relation(fields: [organizationId], references: [id])
+  contact         Contact?      @relation(fields: [contactId], references: [id])
+  lead            Lead?
   @@index([createdAt])
+  @@index([source, campaign, createdAt])
 }
 
 model Consultation {
-  id             String        @id @default(cuid())
-  reference      String        @unique
-  organizationId String?
-  contactId      String?
-  objective      String
-  timing         String?
-  status         LeadStatus     @default(NEW)
-  ownerId        String?
-  createdAt      DateTime       @default(now())
-  organization   Organization?  @relation(fields: [organizationId], references: [id])
-  contact        Contact?       @relation(fields: [contactId], references: [id])
+  id              String         @id @default(cuid())
+  reference       String         @unique
+  organizationId  String?
+  contactId       String?
+  objective       String
+  timing          String?
+  status          LeadStatus     @default(NEW)
+  ownerId         String?
+  source          String?
+  medium          String?
+  campaign        String?
+  content         String?
+  term            String?
+  landingPage     String?
+  referrer        String?
+  sessionKey      String?
+  createdAt       DateTime       @default(now())
+  organization    Organization?  @relation(fields: [organizationId], references: [id])
+  contact         Contact?       @relation(fields: [contactId], references: [id])
   @@index([status, createdAt])
+  @@index([source, campaign, createdAt])
 }
 
 model Lead {
-  id             String        @id @default(cuid())
-  organizationId String?
-  contactId      String?
-  enquiryId      String?       @unique
+  id              String        @id @default(cuid())
+  organizationId  String?
+  contactId       String?
+  enquiryId       String?       @unique
   serviceInterest String
-  status         LeadStatus    @default(NEW)
-  ownerId        String?
-  followUpAt     DateTime?
-  source         String?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  organization   Organization? @relation(fields: [organizationId], references: [id])
-  contact        Contact?      @relation(fields: [contactId], references: [id])
+  status          LeadStatus    @default(NEW)
+  ownerId         String?
+  followUpAt      DateTime?
+  source          String?
+  medium          String?
+  campaign        String?
+  content         String?
+  term            String?
+  landingPage     String?
+  referrer        String?
+  sessionKey      String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  organization    Organization? @relation(fields: [organizationId], references: [id])
+  contact         Contact?      @relation(fields: [contactId], references: [id])
   enquiry        Enquiry?     @relation(fields: [enquiryId], references: [id])
-  owner          User?         @relation("LeadOwner", fields: [ownerId], references: [id])
-  activities     Activity[]
+  owner           User?         @relation("LeadOwner", fields: [ownerId], references: [id])
+  activities      Activity[]
   @@index([status, ownerId, createdAt])
+  @@index([source, campaign, createdAt])
 }
 
 model Content {
@@ -262,7 +287,7 @@ model Project {
   milestones     ProjectMilestone[]
   services       ProjectService[]
   industries     ProjectIndustry[]
-  caseStudies   Content[]
+  caseStudies    Content[]
 }
 
 model ProjectService {
