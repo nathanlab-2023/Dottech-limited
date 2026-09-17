@@ -36,14 +36,18 @@ function relationshipRecord(value: unknown, key: string): Record<string, unknown
   return nested && typeof nested === 'object' ? nested as Record<string, unknown> : null;
 }
 
+function isRecord(value: Record<string, unknown> | null): value is Record<string, unknown> {
+  return value !== null;
+}
+
 function normalizeIndustry(value: Record<string, unknown>): PublicIndustry {
   const relationships = Array.isArray(value.services) ? value.services : [];
-  return { id: String(value.id ?? ''), slug: String(value.slug ?? ''), title: String(value.title ?? ''), summary: String(value.summary ?? ''), description: String(value.description ?? ''), focus: asStringArray(value.focus), active: value.active !== false, sortOrder: Number(value.sortOrder ?? 0), services: relationships.map((item) => relationshipRecord(item, 'service')).filter(Boolean).map(normalizeService) };
+  return { id: String(value.id ?? ''), slug: String(value.slug ?? ''), title: String(value.title ?? ''), summary: String(value.summary ?? ''), description: String(value.description ?? ''), focus: asStringArray(value.focus), active: value.active !== false, sortOrder: Number(value.sortOrder ?? 0), services: relationships.map((item) => relationshipRecord(item, 'service')).filter(isRecord).map(normalizeService) };
 }
 
 function normalizeService(value: Record<string, unknown>): PublicService {
   const relationships = Array.isArray(value.industries) ? value.industries : [];
-  return { id: String(value.id ?? ''), slug: String(value.slug ?? ''), number: String(value.number ?? ''), title: String(value.title ?? ''), shortTitle: String(value.shortTitle ?? value.title ?? ''), summary: String(value.summary ?? ''), description: String(value.description ?? ''), capabilities: asStringArray(value.capabilities), active: value.active !== false, sortOrder: Number(value.sortOrder ?? 0), industries: relationships.map((item) => relationshipRecord(item, 'industry')).filter(Boolean).map(normalizeIndustry) };
+  return { id: String(value.id ?? ''), slug: String(value.slug ?? ''), number: String(value.number ?? ''), title: String(value.title ?? ''), shortTitle: String(value.shortTitle ?? value.title ?? ''), summary: String(value.summary ?? ''), description: String(value.description ?? ''), capabilities: asStringArray(value.capabilities), active: value.active !== false, sortOrder: Number(value.sortOrder ?? 0), industries: relationships.map((item) => relationshipRecord(item, 'industry')).filter(isRecord).map(normalizeIndustry) };
 }
 
 async function fetchCatalogue<T>(path: string, normalize: (value: Record<string, unknown>) => T): Promise<T[]> {
