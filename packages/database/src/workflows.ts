@@ -62,6 +62,16 @@ export async function listPublishedContent({ type, limit = 6 }: { type?: string;
   return database.content.findMany({ where: { status: 'PUBLISHED', ...(type ? { type: type.trim() } : {}) }, orderBy: [{ publishedAt: 'desc' }, { updatedAt: 'desc' }], take: Math.min(20, Math.max(1, limit)) });
 }
 
+export async function listPublishedServices() {
+  const database = getDatabase();
+  return database.service.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' }, include: { industries: { include: { industry: true } } } });
+}
+
+export async function listPublishedIndustries() {
+  const database = getDatabase();
+  return database.industry.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' }, include: { services: { include: { service: true } } } });
+}
+
 export async function createContentRecord({ type, title, slug, body, authorId }: { type: string; title: string; slug: string; body?: Record<string, unknown>; authorId: string }) {
   const database = getDatabase();
   return database.$transaction(async (transaction) => {
@@ -101,9 +111,7 @@ export async function transitionContentRecord({ id, from, to, actorId, reason }:
     if (!current) throw new Error('Content record not found.');
     if (from && current.status !== from) throw new Error(`Content is currently ${current.status}, not ${from}. Refresh and try again.`);
     if (reasonRequiredContent.has(to) && !reason?.trim()) throw new Error(`A reason is required to move content to ${to}.`);
-    if (to === 'PUBLISHED' && current.type === 'TESTIMONIAL' && !testimonialConsentConfirmed(current.body as Prisma.JsonValue | null)) {
-      throw new Error('A testimonial cannot be published until consent is confirmed.');
-    }
+    if (to === 'PUBLISHED' && current.type === 'TESTIMONIAL' && !testimonialConsentConfirmed(current.body as Prisma.JsonValue | null)) throw new Error('A testimonial cannot be published until consent is confirmed.');
     const nextStatus = transitionContent(current.status as ContentStatus, to);
     const updated = await transaction.content.update({ where: { id }, data: { status: nextStatus, version: { increment: 1 }, publishedAt: nextStatus === 'PUBLISHED' ? new Date() : nextStatus === 'UNPUBLISHED' ? null : undefined } });
     await transaction.contentVersion.create({ data: { contentId: id, version: updated.version, body: (updated.body ?? {}) as Prisma.InputJsonValue } });
