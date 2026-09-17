@@ -18,9 +18,41 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           port: ${{ secrets.VPS_PORT }}
           script: |
-            set -e
+            set -euo pipefail
             cd /opt/dottech
             git fetch origin
             git reset --hard origin/main
-            docker compose up -d --build
+
+            # Keep a timestamped database backup before applying any migration.
+            mkdir -p /opt/dottech/backups
+            docker compose up -d postgres
+            until docker compose exec -T postgres pg_isready -U postgres -d dottech >/dev/null 2>&1; do sleep 2; done
+            backup="/opt/dottech/backups/dottech-$(date +%Y%m%d-%H%M%S).sql"
+            docker compose exec -T postgres pg_dump -U postgres -d dottech --no-owner --no-privileges > "$backup"
+
+            # Build the new application images without replacing the running services yet.
+            docker compose build api web admin
+
+            # Apply committed Prisma migrations against the existing database.
+            docker compose run --rm --no-deps api pnpm --filter @dottech/database exec prisma migrate deploy
+
+            # Replace application containers only after the migration succeeds.
+            docker compose up -d --remove-orphans
+
+            # Verify the API and web containers are serving after deployment.
+            for attempt in $(seq 1 30); do
+              if docker compose exec -T api node -e "fetch('http://127.0.0.1:4000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))" && \
+                 docker compose exec -T web node -e "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"; then
+                break
+              fi
+              if [ "$attempt" -eq 30 ]; then
+                echo "Post-deploy health checks failed. Database backup: $backup"
+                docker compose ps
+                exit 1
+              fi
+              sleep 3
+            done
+
+            # Keep the most recent ten backups for recovery without unbounded disk growth.
+            ls -1t /opt/dottech/backups/dottech-*.sql 2>/dev/null | tail -n +11 | xargs -r rm -f
             docker image prune -f
