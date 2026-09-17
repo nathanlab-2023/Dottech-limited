@@ -1,16 +1,28 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button } from '@dottech/ui/button';
 import { Card } from '@dottech/ui/card';
 import { SectionHeading } from '@dottech/ui/section-heading';
-import { getPublishedIndustries } from '@/lib/catalogue';
+import { getPublishedIndustryBySlug } from '@/lib/catalogue';
 
 export const revalidate = 60;
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const industry = await getPublishedIndustryBySlug(slug);
+  if (!industry) return {};
+  return {
+    title: `${industry.title} Solutions | Dot Tech`,
+    description: industry.summary,
+    alternates: { canonical: `/industries/${industry.slug}` },
+    openGraph: { title: `${industry.title} Solutions`, description: industry.summary, type: 'website', url: `/industries/${industry.slug}` },
+  };
+}
+
 export default async function IndustryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const industries = await getPublishedIndustries();
-  const industry = industries.find((entry) => entry.slug === slug);
+  const industry = await getPublishedIndustryBySlug(slug);
   if (!industry) notFound();
   const services = industry.services ?? [];
   return (
