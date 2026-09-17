@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { MarketingHeader } from './marketing-header';
+import { AnalyticsTracker } from '@/components/analytics-tracker';
 
 const socialLinks = [
   {
@@ -36,6 +37,7 @@ const socialLinks = [
 export default function MarketingLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-dot-charcoal text-white">
+      <AnalyticsTracker />
       <MarketingHeader />
 
       <main>{children}</main>
@@ -53,15 +55,8 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             </div>
             <div className="mt-8 flex gap-3" aria-label="Social media links">
               {socialLinks.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  aria-label={`${social.label} social link coming soon`}
-                  className="group grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition duration-300 hover:-translate-y-1 hover:border-dot-green/50 hover:bg-dot-green/12 hover:text-dot-green hover:shadow-[0_0_24px_rgba(5,232,163,0.18)]"
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-current transition duration-300 group-hover:scale-110">
-                    {social.icon}
-                  </svg>
+                <a key={social.label} href={social.href} aria-label={`${social.label} social link coming soon`} className="group grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition duration-300 hover:-translate-y-1 hover:border-dot-green/50 hover:bg-dot-green/12 hover:text-dot-green hover:shadow-[0_0_24px_rgba(5,232,163,0.18)]">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-current transition duration-300 group-hover:scale-110">{social.icon}</svg>
                 </a>
               ))}
             </div>
@@ -90,9 +85,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             </ul>
           </div>
         </div>
-        <div className="border-t border-white/10 px-6 py-5 text-center text-xs text-white/45 md:px-10 lg:px-12">
-          &copy; 2026 Dot Tech &middot; Designed by NEX101
-        </div>
+        <div className="border-t border-white/10 px-6 py-5 text-center text-xs text-white/45 md:px-10 lg:px-12">&copy; 2026 Dot Tech &middot; Designed by NEX101</div>
       </footer>
     </div>
   );
