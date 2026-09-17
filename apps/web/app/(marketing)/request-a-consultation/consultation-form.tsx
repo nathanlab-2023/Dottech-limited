@@ -40,7 +40,8 @@ export function ConsultationForm() {
     setSubmitting(true); setError('');
     try {
       const attribution = getAttribution();
-      const response = await fetch('/api/consultations', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: form.name, email: form.email, organization: form.organization, objective: form.objective, timing: `${form.timeframe} · ${form.preference}`, ...attribution }) });
+      const serviceInterest = form.services.map((slug) => serviceOptions.find(([optionSlug]) => optionSlug === slug)?.[1] ?? slug).join(', ');
+      const response = await fetch('/api/consultations', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: form.name, email: form.email, organization: form.organization, serviceInterest, objective: form.objective, timing: `${form.timeframe} · ${form.preference}`, ...attribution }) });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(payload.error ?? 'We could not submit your consultation request. Please try again.');
       const consultation = payload.consultation ?? payload.record ?? payload;
