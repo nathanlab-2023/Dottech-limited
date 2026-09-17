@@ -4,12 +4,12 @@ import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 const serviceOptions = [
-  ['technology-infrastructure', 'Technology Infrastructure'],
-  ['software-cloud-digital', 'Software, Cloud & Digital'],
-  ['artificial-intelligence-data', 'Artificial Intelligence & Data'],
-  ['cybersecurity', 'Cybersecurity'],
-  ['smart-workplace', 'Smart Workplace Design'],
-  ['technical-training', 'Technical Training & Capacity'],
+  ['technology-infrastructure', 'Technology Infrastructure & Systems Integration'],
+  ['software-cloud-digital', 'Software, Cloud & Digital Solutions'],
+  ['artificial-intelligence-data', 'Artificial Intelligence & Data Solutions'],
+  ['cybersecurity', 'Cybersecurity Solutions'],
+  ['interior-design', 'Interior Design & Smart Workplace Solutions'],
+  ['technical-training', 'Technical Training & Capacity Development'],
 ] as const;
 
 const steps = ['Need', 'Organization', 'Objective', 'Timing', 'Review'];
