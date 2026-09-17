@@ -17,7 +17,7 @@ export async function getProject(id: string) {
 
 export async function updateProjectCatalogueRelationships({ projectId, serviceIds, industryIds, actorId }: { projectId: string; serviceIds: string[]; industryIds: string[]; actorId: string }) {
   const database = getDatabase();
-  return database.$transaction(async (transaction) => {
+  await database.$transaction(async (transaction) => {
     const project = await transaction.project.findUnique({ where: { id: projectId }, select: { id: true } });
     if (!project) throw new Error('Project not found.');
     const uniqueServiceIds = [...new Set(serviceIds)];
@@ -27,8 +27,8 @@ export async function updateProjectCatalogueRelationships({ projectId, serviceId
     if (uniqueServiceIds.length) await transaction.projectService.createMany({ data: uniqueServiceIds.map((serviceId) => ({ projectId, serviceId })) });
     if (uniqueIndustryIds.length) await transaction.projectIndustry.createMany({ data: uniqueIndustryIds.map((industryId) => ({ projectId, industryId })) });
     await transaction.auditLog.create({ data: { actorId, action: 'PROJECT_CATALOGUE_RELATIONSHIPS_UPDATED', targetType: 'Project', targetId: projectId, outcome: 'SUCCESS', metadata: { serviceIds: uniqueServiceIds, industryIds: uniqueIndustryIds } } });
-    return getProject(projectId);
   });
+  return getProject(projectId);
 }
 
 export async function updateMilestone({ id, status, actorId, reason }: { id: string; status: 'PLANNED' | 'IN_PROGRESS' | 'BLOCKED' | 'COMPLETE'; actorId: string; reason?: string }) {
@@ -41,7 +41,7 @@ export async function updateMilestone({ id, status, actorId, reason }: { id: str
     const milestones = await transaction.projectMilestone.findMany({ where: { projectId: current.projectId } });
     const progress = milestones.length ? Math.round((milestones.filter((item) => item.status === 'COMPLETE').length / milestones.length) * 100) : 0;
     await transaction.project.update({ where: { id: current.projectId }, data: { progress } });
-    await transaction.auditLog.create({ data: { actorId, action: 'PROJECT_MILESTONE_UPDATED', targetType: 'ProjectMilestone', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: status, projectId: current.projectId, progress } } });
+    await transaction.auditLog.create({ data: { actorId, action: 'PROJECT_MILESTONE_UPDATED', targetType: 'ProjectMilestone', targetId: id, outcome: 'SUCCESS', reason, metadata: { from: current.status, to: status, projectId: current.projectId, progress } });
     return { milestone, progress };
   });
 }
