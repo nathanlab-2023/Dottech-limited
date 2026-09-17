@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Button } from '@dottech/ui/button';
@@ -6,6 +7,18 @@ import { SectionHeading } from '@dottech/ui/section-heading';
 import { getPublishedServiceBySlug } from '@/lib/catalogue';
 
 export const revalidate = 60;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const service = await getPublishedServiceBySlug(slug);
+  if (!service) return {};
+  return {
+    title: `${service.title} | Dot Tech`,
+    description: service.summary,
+    alternates: { canonical: `/services/${service.slug}` },
+    openGraph: { title: service.title, description: service.summary, type: 'website', url: `/services/${service.slug}` },
+  };
+}
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
