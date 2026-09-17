@@ -2,285 +2,412 @@
 
 Six-phase architecture, product, UX, engineering, operations and delivery roadmap.
 
-**Document status:** Interactive working document — editable, updated throughout discovery, design, build, QA and launch.
+**Document status:** Active implementation roadmap — updated continuously from repository state, CI verification and production-readiness audits.
 
-**One Partner. Complete Solutions.** — Working architecture document
-DOT TECH LIMITED | DIGITAL PLATFORM
+**North star:** One digital system should let a visitor discover a capability, understand a relevant solution, begin a consultation, become a qualified lead, transition into a client relationship and continue through project delivery and support.
 
-## 1. Executive Definition
+## 1. Current Platform State — September 2026
 
-This master roadmap defines the full Dot Tech digital platform from foundational design through enterprise-scale digital services. It treats the public website as the primary digital front door and connects it to a CMS, lead/consultation workflows, administration, analytics, client portal capabilities and future automation.
+The repository has progressed beyond the original foundation-only plan. The current implementation already includes a working monorepo foundation, database-backed public catalogue, CMS/content lifecycle, admin operational areas, project relationships, lead/enquiry/consultation workflows, attribution analytics, notifications, audit logging and CI/deployment automation.
 
-**North-star experience:** One digital system should let a visitor discover a capability, understand a relevant solution, begin a consultation, become a qualified lead, transition into a client relationship and continue through project delivery and support.
+The immediate priority is therefore **hardening and completing Phase 03**, while preparing the data and architecture needed for Phase 04.
+
+### Status legend
+
+- ✅ Implemented
+- 🟡 In progress / hardening
+- ⬜ Planned
+- 🔴 Blocked / requires external configuration
 
 ## 2. Source-Aligned Business Model
 
-| Primary service division | Digital expression | Cross-platform role |
+| Primary service division | Digital expression | Current status |
 |---|---|---|
-| Technology Infrastructure & Systems Integration | Service pages, capability catalogue, solution bundles, project evidence | Infrastructure assessments, project requests, delivery workspaces |
-| Software, Cloud & Digital Solutions | Software/ERP/CRM/cloud solution pages | Consultation, proposal, implementation and support workflows |
-| Artificial Intelligence & Data Solutions | AI/data capability explorer, insights, case studies | Future recommendation/automation layer |
-| Cybersecurity Solutions | Security services, posture education, case studies, resource centre | Security consultation and support pathways |
-| Smart Workplace Design & Interior Solutions | Interactive workspace storytelling and project galleries | Design/fit-out enquiries and project workspaces |
-| Technical Training & Capacity Development | Training catalogue, programme pages and learning pathways | Training registration and client learning workflows |
+| Technology Infrastructure & Systems Integration | Service pages, capability catalogue, solution bundles, project evidence | 🟡 DB-backed; content depth and project evidence continue to expand |
+| Software, Cloud & Digital Solutions | Software/ERP/CRM/cloud solution pages | 🟡 DB-backed; content depth continues to expand |
+| Artificial Intelligence & Data Solutions | AI/data capability explorer, insights, case studies | 🟡 DB-backed; content depth continues to expand |
+| Cybersecurity Solutions | Security services, posture education, case studies, resource centre | 🟡 DB-backed; content depth continues to expand |
+| Interior Design & Smart Workplace Solutions | Workspace storytelling, design services and project galleries | 🟡 DB-backed; naming is being standardized across documentation and UX |
+| Technical Training & Capacity Development | Training catalogue, programme pages and learning pathways | 🟡 DB-backed; content depth continues to expand |
 
-Source basis: *Dot Tech Website Final Proposal & Agreement.pdf* and *DOT Tech Profile.pdf*. The profile defines Dot Tech as an end-to-end technology and workplace transformation partner and establishes the six service divisions above.
+The catalogue is now intended to be administered from the database rather than duplicated in website source files. Public service and industry pages consume the API catalogue.
 
-## 3. Six-Phase Delivery Model
+## 3. Delivery Status by Phase
 
-| Phase | Name | Primary outcome | Key interfaces |
+| Phase | Name | Status | Current focus |
 |---|---|---|---|
-| 01 | Foundation & Design System | A production-ready visual, technical and architectural foundation | Design system, repo, architecture, UX foundations |
-| 02 | Public Website | Premium public-facing Dot Tech website | www site, SEO, content, lead CTAs |
-| 03 | CMS & Administration | Content and operational management | Admin, CMS, CRM-lite, analytics |
-| 04 | Client Digital Platform | Client relationship and project workspace | Portal, projects, documents, support |
-| 05 | Intelligence & Automation | Recommendation, automation and AI-assisted journeys | Service finder, workflows, AI assistant |
-| 06 | Enterprise Expansion | Scale into managed digital services | Integrations, managed service workflows, ecosystem |
+| 01 | Foundation & Design System | 🟡 Substantially implemented | Finish quality/documentation gaps and verification |
+| 02 | Public Website | 🟡 Substantially implemented | Complete CMS-driven content coverage, SEO, accessibility and performance QA |
+| 03 | CMS & Administration | 🟡 Active implementation | Backend hardening, remaining admin workflows, CMS completeness and operational QA |
+| 04 | Client Digital Platform | ⬜ Next major phase | Client auth, portal, documents, approvals, support and project workspace |
+| 05 | Intelligence & Automation | ⬜ Planned | Rules-based discovery first, then grounded AI/automation |
+| 06 | Enterprise Expansion | ⬜ Planned | Integrations, managed services, reporting and regional scale |
 
-## 4. Master Architecture
+## 4. Phase 01 — Foundation & Design System
 
-```
-Internet
-  │
-  ├── Public Website ───────────────┐
-  ├── Client Portal ────────────────┤
-  └── Admin / CMS ──────────────────┤
-                                    ▼
-                              Application API
-                                    │
-                ┌───────────────────┼───────────────────┐
-                │                   │                   │
-             Auth/RBAC          Content/CRM         Workflows
-                │                   │                   │
-                └───────────────────┼───────────────────┘
-                                    │
-                ┌───────────────────┼───────────────────┐
-                ▼                   ▼                   ▼
-             PostgreSQL           Redis             Object Storage
-                │                                       │
-                └───────────────────┬───────────────────┘
-                                    ▼
-                             Integrations
-                     Email • Analytics • Notifications
-```
+### Completed / substantially implemented
 
-## 5. Monorepo End State
+- ✅ Monorepo with web, admin and API applications.
+- ✅ Shared packages for authentication, database, UI, layouts, types, validators and utilities.
+- ✅ Core design-system direction and reusable admin primitives.
+- ✅ Application boundaries established for web, admin and API.
+- ✅ PostgreSQL/Prisma data model established.
+- ✅ Authentication, roles and centralized permission checks established.
+- ✅ CI workflow established with dependency installation, Prisma validation/migrations, type checking, linting and build gates.
+- 🟡 Architecture documentation is being synchronized with the current implementation.
 
-```
-dottech-platform/
-├── apps/
-│   ├── web/
-│   ├── admin/
-│   └── api/
-├── packages/
-│   ├── ui/
-│   ├── design-system/
-│   ├── layouts/
-│   ├── auth/
-│   ├── database/
-│   ├── cms/
-│   ├── analytics/
-│   ├── email/
-│   ├── validators/
-│   ├── types/
-│   └── utils/
-├── content/
-├── database/
-├── infrastructure/
-├── docs/
-├── scripts/
-└── .github/workflows/
-```
+### Remaining
 
-> Repo note: the scaffolded monorepo in this repository extends this list with `packages/icons`, `packages/animations` and `packages/config` (see [docs/architecture/overview.md](architecture/overview.md)).
+- 🟡 Complete architecture decision records and ownership metadata.
+- 🟡 Complete accessibility/performance baseline measurements.
+- 🟡 Establish repeatable staging verification.
+- 🟡 Finish production observability and incident-readiness documentation.
 
-## 6. Phase 01 — Foundation & Design System
+## 5. Phase 02 — Public Website
 
-**Goal:** establish the single source of truth for visual language, information architecture, repository conventions, domain boundaries, data contracts and quality gates.
+### Implemented
 
-- [ ] Repository initialized with package manager, workspace and task runner conventions.
-- [ ] Application boundaries defined for web, admin and API.
-- [ ] Design tokens defined for typography, colour, spacing, radius, shadows and motion.
-- [ ] Core component inventory approved.
-- [ ] Navigation and page taxonomy approved.
-- [ ] Accessibility baseline defined.
-- [ ] Responsive breakpoints and interaction rules approved.
-- [ ] Core data entities and relationships modelled.
-- [ ] Environment/secrets strategy documented.
-- [ ] CI quality gates documented.
-- [ ] Staging and production topology documented.
-- [ ] Phase 1 acceptance review completed.
+- ✅ Public services catalogue backed by the API/database.
+- ✅ Public industries catalogue backed by the API/database.
+- ✅ Service detail pages with metadata/canonical URLs.
+- ✅ Industry detail pages with metadata/canonical URLs.
+- ✅ Consultation multi-step intake with service interest and attribution.
+- ✅ Public enquiry workflow.
+- ✅ Public testimonials sourced from published CMS content; no fabricated testimonials.
+- ✅ Published case-study route architecture.
+- ✅ Analytics tracker capturing page views, attribution and session information.
+- 🟡 Complete homepage content migration so all business-critical content is CMS-backed.
+- 🟡 Complete public SEO, structured-data, accessibility and performance verification.
+- 🟡 Complete project/case-study content population.
 
-### Phase 01 deliverables
+### Next actions
 
-| Deliverable | Acceptance signal |
-|---|---|
-| Design system specification | Tokens, components, states and usage rules are documented |
-| Information architecture | Navigation, page hierarchy and URLs approved |
-| Monorepo foundation | Apps/packages build successfully from a clean checkout |
-| Architecture decision record set | Key decisions have rationale and owners |
-| Prototype flows | Home, services, consultation and responsive navigation flows are testable |
-| Engineering quality baseline | Lint/typecheck/test/build checks run in CI |
+1. Audit every public route for hardcoded business claims/content.
+2. Ensure all service, industry, testimonial and case-study relationships resolve from the database.
+3. Add structured metadata/schema where appropriate.
+4. Verify sitemap, robots, canonical URLs and social metadata.
+5. Run responsive/accessibility/performance QA.
 
-## 7. Phase 02 — Public Website
+## 6. Phase 03 — CMS & Administration
 
-**Goal:** deliver the premium brand experience and the primary visitor-to-consultation journey.
+**Current active phase.**
 
-- [ ] Homepage with signature DOT interaction
-- [ ] About and company narrative
-- [ ] All six service divisions
-- [ ] Solution architecture and solution landing pages
-- [ ] Industry pages
-- [ ] Projects and case studies
-- [ ] Insights and resources
-- [ ] Contact and consultation workflows
-- [ ] Global search
-- [ ] SEO, structured metadata and sitemap
-- [ ] Responsive/mobile experience
-- [ ] Accessibility and performance verification
+### Implemented
 
-| Primary page | Core interactions |
-|---|---|
-| Home | Service explorer, capability navigator, project carousel, CTA routing |
-| Services | Filter, compare, browse capabilities, related industries |
-| Service detail | Capability tabs, approach timeline, project evidence, consultation CTA |
-| Solutions | Business-problem-to-capability mapping |
-| Industries | Sector challenges, recommended capabilities, projects |
-| Projects | Search/filter, case-study details, galleries |
-| Insights | Search, categories, article detail, related content |
-| Consultation | Multi-step intake, service selection, confirmation/reference |
+- ✅ CMS content types and lifecycle foundations.
+- ✅ Draft/review/approval/publish/unpublish/archive workflow.
+- ✅ Testimonial structured content and consent gate.
+- ✅ Service catalogue administration.
+- ✅ Industry catalogue administration.
+- ✅ Service ↔ industry relationships.
+- ✅ Project ↔ service and project ↔ industry relationships.
+- ✅ Case-study ↔ project relationship.
+- ✅ Lead queue and lead workflow.
+- ✅ Enquiry and consultation operational queues.
+- ✅ Project progress/milestone administration.
+- ✅ Notifications queue/retry/diagnostics.
+- ✅ Analytics dashboard with attribution, service-interest and operational-health views.
+- ✅ Audit log foundation.
+- ✅ Role/permission checks on administrative mutations.
 
-## 8. Phase 03 — CMS & Administration
+### Backend hardening in progress
 
-**Goal:** remove the need for developers to manage everyday website content and create an operational command centre.
+- 🟡 Stronger request payload limits and validation.
+- 🟡 Public intake and analytics abuse controls/rate limiting.
+- 🟡 Consistent API error mapping without leaking internal errors.
+- 🟡 Security headers and state-changing request/origin protections.
+- 🟡 Finite/range-safe pagination and analytics query parameters.
+- 🟡 Resource-level authorization audit for every mutation.
+- 🟡 Session lifecycle, login abuse protection and authentication hardening.
+- 🟡 API decomposition: move business rules out of the monolithic HTTP router into domain modules.
+- 🟡 CRM type-safety and security cleanup.
+- 🟡 Automated API contract/security regression tests.
 
-- [ ] CMS content types created
-- [ ] Draft/review/publish workflow defined
-- [ ] Media library available
-- [ ] Service and solution catalogues manageable
-- [ ] Project/case-study management available
-- [ ] Lead/enquiry/consultation queues available
-- [ ] Roles and permissions implemented
-- [ ] Analytics dashboard available
-- [ ] Notification templates manageable
-- [ ] Audit log enabled
+### Remaining admin UX work
 
-## 9. Phase 04 — Client Digital Platform
+- ⬜ Replace remaining browser prompts with confirmation/reason dialogs.
+- ⬜ Complete standardized page headers and loading/error/empty states.
+- ⬜ Add detail drawers for enquiries, consultations, notifications and audit records.
+- ⬜ Complete project milestone editing UX.
+- ⬜ Complete mobile settings navigation.
+- ⬜ Expand analytics controls and conversion reporting.
+- ⬜ Improve bulk actions and operational feedback consistency.
 
-**Goal:** turn a successful enquiry into an ongoing client workspace.
+### Phase 03 acceptance criteria
 
-- [ ] Client authentication
-- [ ] Organization and contact profiles
-- [ ] Project dashboard
-- [ ] Milestones and progress
-- [ ] Documents
-- [ ] Approvals and change requests
-- [ ] Support requests
-- [ ] Notifications
-- [ ] Meeting/communication history
-- [ ] Client profile and preferences
+- [ ] Staff can manage all public catalogue and CMS content without code changes.
+- [ ] Publishing is permission-controlled, auditable and versioned.
+- [ ] Public intake is validated, abuse-resistant and attributable.
+- [ ] Every important administrative mutation is authorized and audited.
+- [ ] API contract/security tests cover critical public and protected routes.
+- [ ] CI passes cleanly on a production-equivalent build.
+- [ ] Deployment reaches the server and completes migration/health checks.
 
-## 10. Phase 05 — Intelligence & Automation
+## 7. Phase 04 — Client Digital Platform
 
-**Goal:** make the platform actively assist visitors, sales teams and delivery teams while remaining grounded in the approved Dot Tech service catalogue.
+**Start after Phase 03 reaches production-ready acceptance.**
 
-- [ ] Rules-based service finder
-- [ ] Lead qualification workflow
-- [ ] Automated lead routing
-- [ ] Follow-up reminders
-- [ ] Content recommendations
-- [ ] AI assistant grounded on approved content
-- [ ] Proposal/brief preparation support
-- [ ] Operational workflow automation
-- [ ] Analytics-based insight generation
+- ⬜ Client authentication and organization membership.
+- ⬜ Client/project dashboard.
+- ⬜ Project milestones and progress visibility.
+- ⬜ Documents and controlled file access.
+- ⬜ Approvals and change requests.
+- ⬜ Support requests.
+- ⬜ Client notifications.
+- ⬜ Meeting and communication history.
+- ⬜ Client preferences/profile.
+- ⬜ Resource-level authorization and tenant isolation.
 
-## 11. Phase 06 — Enterprise Expansion
+### Phase 04 architectural prerequisite
 
-**Goal:** evolve the platform into an extensible digital operating layer for broader managed services, integrations and regional growth.
+The existing organization/contact/project model should become the foundation for a proper tenant-aware client portal. Client authorization must be based on organization membership and resource ownership, not merely a global authenticated-user check.
 
-- [ ] CRM/ERP/finance integrations where required
-- [ ] Managed-service workflows
-- [ ] Advanced project/service management
-- [ ] Partner ecosystem integrations
-- [ ] Advanced reporting and BI
-- [ ] Multi-organization capabilities
-- [ ] Regional/localization support
-- [ ] Enterprise SSO where required
-- [ ] Disaster recovery and resilience improvements
+## 8. Phase 05 — Intelligence & Automation
 
-## 12. Cross-Phase Interactive Workflows
+The platform should introduce deterministic workflows before AI-dependent features.
 
-| Workflow | Phase introduced | Final state |
+- ⬜ Rules-based service finder.
+- ⬜ Lead qualification rules.
+- ⬜ Automated lead routing.
+- ⬜ Follow-up reminders.
+- ⬜ Content recommendations.
+- ⬜ AI assistant grounded only in approved Dot Tech content.
+- ⬜ Proposal/brief preparation support.
+- ⬜ Operational workflow automation.
+- ⬜ Analytics-based insight generation.
+
+## 9. Phase 06 — Enterprise Expansion
+
+- ⬜ CRM/ERP/finance integrations where required.
+- ⬜ Managed-service workflows.
+- ⬜ Advanced project/service management.
+- ⬜ Partner ecosystem integrations.
+- ⬜ Advanced reporting and BI.
+- ⬜ Multi-organization capabilities.
+- ⬜ Regional/localization support.
+- ⬜ Enterprise SSO where required.
+- ⬜ Disaster recovery and resilience improvements.
+
+## 10. Cross-Phase Interactive Workflows
+
+| Workflow | Current state | Target state |
 |---|---|---|
-| Visitor → consultation | 01–02 | Multi-step consultation with routing |
-| Consultation → lead | 02–03 | Tracked qualification pipeline |
-| Lead → proposal | 03 | Commercial workflow |
-| Client → project | 04 | Client workspace |
-| Project → support | 04 | Support workflow |
-| Visitor → recommendation | 05 | Rules/AI service discovery |
-| Delivery → managed service | 06 | Long-term service relationship |
+| Visitor → service/industry discovery | ✅ DB-backed catalogue | Rules-based discovery and richer solution mapping |
+| Visitor → consultation | ✅ Implemented | 🟡 Production QA and abuse protection |
+| Consultation → lead | ✅ Implemented | 🟡 Qualification and routing automation |
+| Enquiry → lead | ✅ Implemented | 🟡 Qualification and assignment automation |
+| Lead → proposal | 🟡 Data foundation exists | ⬜ Commercial workflow |
+| Project → case study | 🟡 Relationship implemented | ⬜ Complete content production workflow |
+| Client → project | 🟡 Project model exists | ⬜ Client portal |
+| Project → support | ⬜ Planned | ⬜ Support workflow |
+| Visitor → recommendation | ⬜ Planned | ⬜ Rules/AI service discovery |
+| Delivery → managed service | ⬜ Planned | ⬜ Long-term service relationship |
 
-## 13. Quality Gates
+## 11. Data & Domain Architecture Priorities
 
-| Gate | Minimum standard |
-|---|---|
-| Design | Consistent tokens, states, spacing and responsive rules |
-| Accessibility | Keyboard operability, focus handling, semantics, contrast and reduced-motion support |
-| Security | Secret hygiene, validation, secure headers, RBAC and auditability |
-| Performance | Optimized images, code splitting, caching strategy and measured page performance |
-| Content | Approved Dot Tech services only; no invented capabilities |
-| Engineering | Lint, typecheck, tests and production build pass |
-| Operations | Logging, backup, monitoring and rollback approach documented |
+### Current core domains
 
-## 14. Governance
+- Authentication and authorization
+- Organizations and contacts
+- Leads
+- Enquiries
+- Consultations
+- Services
+- Industries
+- Projects and milestones
+- CMS content and versions
+- Notifications
+- Analytics events and attribution
+- Audit logs
 
-| Role | Primary responsibility |
-|---|---|
-| Business owner | Approves scope, priorities and commercial messaging |
-| Product owner | Owns backlog, acceptance criteria and release priorities |
-| Design lead | Owns design system and experience consistency |
-| Technical lead | Owns architecture and engineering quality |
-| Content owner | Owns service, project and insight content |
-| QA lead | Owns release verification |
-| Operations | Owns deployment, monitoring, backup and incident readiness |
+### Next domain improvements
 
-## 15. Interactive Master Status Board
+1. Establish clear domain-service boundaries around these entities.
+2. Keep HTTP transport concerns out of business workflows.
+3. Standardize validation and error types.
+4. Enforce resource-level authorization.
+5. Make transactions explicit around multi-record business operations.
+6. Add indexes based on observed query patterns.
+7. Define retention policies for analytics and audit data.
+8. Establish tenant boundaries before client-portal rollout.
 
-| Area | Status | Owner | Next action | Evidence / link |
-|---|---|---|---|---|
-| Repository foundation | ☐ Not started | | | |
-| Design system | ☐ Not started | | | |
-| Information architecture | ☐ Not started | | | |
-| Prototype | ☐ Not started | | | |
-| Public website | ☐ Not started | | | |
-| CMS/Admin | ☐ Not started | | | |
-| Client portal | ☐ Not started | | | |
-| Automation/AI | ☐ Not started | | | |
-| Enterprise expansion | ☐ Not started | | | |
+## 12. API Architecture Target
 
-## 16. Phase Dependencies
+Current API routing is centralized in `apps/api/src/index.ts`. The target architecture is:
 
+```text
+HTTP / Transport
+      │
+      ├── Auth
+      ├── CMS
+      ├── Catalogue
+      ├── Intake
+      ├── Leads
+      ├── Projects
+      ├── Analytics
+      └── Notifications
+             │
+             ▼
+      Domain services
+             │
+      ┌──────┴──────┐
+      ▼             ▼
+ Validators     Authorization
+      │             │
+      └──────┬──────┘
+             ▼
+       Database workflows
+             │
+       Transactions
+       Audit/versioning
 ```
-Phase 01
-  ├── unlocks Phase 02
-  ├── defines reusable foundation for Phase 03
-  └── establishes data contracts for Phase 04+
 
-Phase 02 ──> lead / content requirements for Phase 03
-Phase 03 ──> client/project data for Phase 04
-Phase 04 ──> workflow data for Phase 05
-Phase 05 ──> automation capability for Phase 06
-Phase 06 ──> enterprise integrations and managed services
+The API router should eventually become a thin transport layer. This is an architectural refactor, not a prerequisite for every feature, and should be performed incrementally with contract tests protecting behavior.
+
+## 13. Security & Operational Roadmap
+
+### P0 / release blockers
+
+- 🔴 Production deployment requires valid VPS deployment secrets/configuration; the current GitHub deployment workflow has previously failed at SSH because the server host input was missing.
+- 🟡 CI must complete successfully before production promotion.
+- 🟡 Database migrations must run before application rollout and be verified.
+- 🟡 Production health checks must verify API and web availability.
+
+### P1
+
+- 🟡 Public endpoint rate limiting/abuse controls.
+- 🟡 Strict request-size and field validation.
+- 🟡 Security headers.
+- 🟡 Centralized error mapping and server-side structured logging.
+- 🟡 Authentication/session hardening.
+- 🟡 Resource-level authorization audit.
+- 🟡 Secret/configuration separation between build and runtime.
+- 🟡 Backup verification and restore testing.
+
+### P2
+
+- ⬜ Distributed rate limiting when multiple API instances require it.
+- ⬜ Centralized observability/metrics.
+- ⬜ Formal retention and deletion policies.
+- ⬜ Disaster-recovery exercises.
+
+## 14. Quality Gates
+
+| Gate | Current status | Minimum standard |
+|---|---|---|
+| Design | 🟡 | Consistent tokens, states, spacing and responsive rules |
+| Accessibility | 🟡 | Keyboard operability, focus handling, semantics, contrast and reduced-motion support |
+| Security | 🟡 | Validation, secure headers, RBAC, resource authorization and auditability |
+| Performance | 🟡 | Optimized assets, caching and measured page performance |
+| Content | 🟡 | Database-controlled, approved Dot Tech content; no invented capabilities |
+| Engineering | 🟡 | Lint, typecheck, tests and production build pass |
+| Operations | 🔴/🟡 | Deployment secrets, backups, migrations, health checks and rollback verified |
+
+## 15. Immediate Execution Backlog
+
+### Sprint A — Backend hardening
+
+1. Complete API request validation and body-size controls.
+2. Add public endpoint abuse/rate controls.
+3. Normalize pagination and date-range parameters.
+4. Centralize API error handling.
+5. Add security headers and request-origin protections.
+6. Audit every admin mutation for resource-level authorization.
+7. Expand API contract/security tests.
+
+### Sprint B — Admin completion
+
+1. Replace prompts with dialogs.
+2. Complete detail drawers.
+3. Finish project milestone workflows.
+4. Finish mobile settings UX.
+5. Improve analytics conversion reporting.
+6. Standardize operational feedback.
+
+### Sprint C — Website/content completion
+
+1. Remove remaining hardcoded business catalogue content.
+2. Populate approved service/industry content.
+3. Populate approved testimonials and case studies.
+4. Complete project/case-study relationships.
+5. Finish SEO/schema/accessibility/performance QA.
+
+### Sprint D — Production readiness
+
+1. Resolve GitHub deployment configuration.
+2. Run clean CI.
+3. Run database migrations against staging.
+4. Verify backups and restore procedure.
+5. Deploy to production.
+6. Execute API/web health checks.
+7. Perform smoke test of consultation → lead → admin workflow.
+
+### Sprint E — Client platform foundation
+
+1. Define tenant/organization membership model.
+2. Define client authorization matrix.
+3. Design portal information architecture.
+4. Build project dashboard.
+5. Add secure documents and approvals.
+
+## 16. Master Status Board
+
+| Area | Status | Next action |
+|---|---|---|
+| Repository foundation | ✅ | Close remaining documentation gaps |
+| Design system | 🟡 | Complete QA/accessibility verification |
+| Information architecture | 🟡 | Reconcile naming and navigation against DB catalogue |
+| Public website | 🟡 | Complete CMS migration and QA |
+| CMS/Admin | 🟡 | Backend hardening + remaining admin UX |
+| Backend/API | 🟡 | Security, validation, decomposition and contract tests |
+| Analytics/attribution | 🟡 | Add conversion/medium reporting and validate data quality |
+| Client portal | ⬜ | Begin architecture after Phase 03 gate |
+| Automation/AI | ⬜ | Start with deterministic service/lead workflows |
+| Enterprise expansion | ⬜ | Plan after client platform foundations |
+| Production deployment | 🔴 | Configure VPS secrets and verify deployment |
+
+## 17. Phase Dependencies
+
+```text
+Foundation
+   │
+   ├── Public Website ─────────┐
+   │                           ▼
+   └── CMS/Admin ───────> Production-ready platform
+                               │
+                               ▼
+                        Client Platform
+                               │
+                               ▼
+                     Intelligence/Automation
+                               │
+                               ▼
+                      Enterprise Expansion
 ```
 
-## 17. Definition of Done for the Whole Platform
+## 18. Definition of Done for the Current Release
 
-- [ ] A visitor can understand Dot Tech's positioning within seconds.
+- [ ] All six service divisions are consistently represented in database, UI, documentation and consultation taxonomy.
+- [ ] Public catalogue is database-driven.
+- [ ] Staff can manage catalogue and CMS content without code changes.
+- [ ] Testimonials require consent and follow the content lifecycle.
+- [ ] Case studies can be linked to projects and catalogue relationships.
+- [ ] Consultation and enquiry submissions create attributable operational records.
+- [ ] Analytics reports acquisition and service-interest data accurately.
+- [ ] Critical administrative mutations are permission-controlled and audited.
+- [ ] Public endpoints have strict validation and abuse controls.
+- [ ] CI passes cleanly.
+- [ ] Production deployment succeeds with migrations and health checks.
+- [ ] Smoke tests cover the visitor → consultation → lead → admin path.
+
+## 19. Definition of Done for the Whole Platform
+
+- [ ] A visitor can understand Dot Tech's positioning quickly.
 - [ ] All six source-defined service divisions are represented accurately.
-- [ ] A visitor can discover a solution by service, problem or industry.
-- [ ] A visitor can submit a consultation request and receive a reference.
-- [ ] Internal staff can manage content and enquiries without code changes.
-- [ ] Clients can access projects, documents and support in the portal.
-- [ ] The system can support future automation and AI without re-architecting the core.
-- [ ] The design system keeps web, admin and portal experiences visually consistent.
-- [ ] The platform has documented security, accessibility, performance and operational controls.
+- [ ] Visitors can discover solutions by service, problem or industry.
+- [ ] Visitors can submit consultation requests and receive references.
+- [ ] Staff can manage content and operational workflows without code changes.
+- [ ] Clients can securely access projects, documents and support.
+- [ ] Automation and AI operate on governed, approved data and content.
+- [ ] The design system keeps web, admin and portal experiences consistent.
+- [ ] Security, accessibility, performance, backup, monitoring and recovery controls are documented and tested.
