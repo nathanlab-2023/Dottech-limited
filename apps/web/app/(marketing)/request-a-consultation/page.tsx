@@ -2,7 +2,7 @@ import { Card } from '@dottech/ui/card';
 import { ConsultationForm } from './consultation-form';
 import { getPublishedServices } from '@/lib/catalogue';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export default async function RequestConsultationPage() {
   const services = await getPublishedServices();
