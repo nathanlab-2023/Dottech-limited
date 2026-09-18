@@ -3,7 +3,7 @@ import { Card } from '@dottech/ui/card';
 import { SectionHeading } from '@dottech/ui/section-heading';
 import { getPublishedIndustries } from '@/lib/catalogue';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export default async function IndustriesPage() {
   const industries = await getPublishedIndustries();
