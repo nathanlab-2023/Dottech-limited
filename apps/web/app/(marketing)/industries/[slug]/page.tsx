@@ -6,7 +6,7 @@ import { Card } from '@dottech/ui/card';
 import { SectionHeading } from '@dottech/ui/section-heading';
 import { getPublishedIndustryBySlug } from '@/lib/catalogue';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
