@@ -4,6 +4,8 @@ import { getPublishedIndustries, getPublishedServices } from '../lib/catalogue';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://dottechlimited.com';
 
+export const dynamic = 'force-dynamic';
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [services, industries, caseStudies] = await Promise.all([
     getPublishedServices().catch(() => []),
