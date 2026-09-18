@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { AdminTable, type AdminColumn } from '../components/admin-table';
-import { AdminEmpty, AdminError, AdminLoading, AdminPageHeader } from '../components/admin-ui';
-import { QueueToolbar } from '../components/queue-toolbar';
-import { StatusBadge } from '../components/status-badge';
+import { AdminTable, type AdminColumn } from '../../components/admin-table';
+import { AdminEmpty, AdminError, AdminLoading, AdminPageHeader } from '../../components/admin-ui';
+import { QueueToolbar } from '../../components/queue-toolbar';
+import { StatusBadge } from '../../components/status-badge';
 
 type Testimonial = { id: string; title: string; slug: string; status: string; updatedAt: string; body?: { personName?: string; jobTitle?: string; organization?: string; quote?: string } };
 const displayStatus = (status: string) => status.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
