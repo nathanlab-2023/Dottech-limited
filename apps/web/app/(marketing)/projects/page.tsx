@@ -3,7 +3,7 @@ import { Card } from '@dottech/ui/card';
 import { SectionHeading } from '@dottech/ui/section-heading';
 import { getPublishedCaseStudies, caseStudyText } from '@/lib/case-studies';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export default async function ProjectsPage() {
   const projects = await getPublishedCaseStudies();
