@@ -11,7 +11,7 @@ import { TextReveal } from '@dottech/ui/text-reveal';
 import { DotNavigator } from './dot-navigator';
 import { getPublishedIndustries, getPublishedServices } from '@/lib/catalogue';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   const [services, industries] = await Promise.all([getPublishedServices(), getPublishedIndustries()]);
