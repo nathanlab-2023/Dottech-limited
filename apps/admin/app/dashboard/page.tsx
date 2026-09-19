@@ -19,15 +19,18 @@ export default function AdminDashboardPage() {
   const [data, setData] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [days, setDays] = useState(30);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   async function load() {
     setLoading(true);
     setError('');
     try {
-      const response = await fetch('/api/analytics?days=30', { cache: 'no-store' });
+      const response = await fetch(`/api/analytics?days=${days}`, { cache: 'no-store' });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? 'Unable to load dashboard analytics.');
       setData(payload.summary);
+      setLastUpdated(new Date());
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Unable to load dashboard analytics.');
     } finally {
@@ -35,22 +38,22 @@ export default function AdminDashboardPage() {
     }
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { void load(); }, [days]);
 
   const contentReview = useMemo(() => data?.content.filter((item) => ['IN_REVIEW', 'DRAFT'].includes(item.status)).reduce((sum, item) => sum + item._count._all, 0) ?? 0, [data]);
   const failedNotifications = useMemo(() => data?.notifications.filter((item) => ['FAILED', 'ERROR'].includes(item.status)).reduce((sum, item) => sum + item._count._all, 0) ?? 0, [data]);
 
   const kpis: KPI[] = data ? [
-    { label: 'New enquiries', value: data.totals.enquiries, detail: 'Last 30 days', href: '/enquiries' },
-    { label: 'Consultations created', value: data.totals.consultations, detail: 'Last 30 days', href: '/consultations' },
-    { label: 'Leads created', value: data.totals.leads, detail: 'Last 30 days', href: '/leads' },
+    { label: 'New enquiries', value: data.totals.enquiries, detail: `Last ${days} days`, href: '/enquiries' },
+    { label: 'Consultations created', value: data.totals.consultations, detail: `Last ${days} days`, href: '/consultations' },
+    { label: 'Leads created', value: data.totals.leads, detail: `Last ${days} days`, href: '/leads' },
     { label: 'Review queue', value: contentReview, detail: 'Drafts and reviews', href: '/content' },
   ] : [];
 
   return <div className="mx-auto max-w-[1480px]">
     <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
       <div><p className="text-xs font-semibold uppercase tracking-[0.28em] text-dot-green">Operations console</p><h1 className="mt-3 font-dot-brand text-4xl leading-none text-white sm:text-5xl">Operational dashboard</h1><p className="mt-4 max-w-2xl text-base leading-7 text-white/55">Live activity and workflow signals from the Dot Tech platform.</p></div>
-      <button type="button" onClick={() => void load()} disabled={loading} className="w-full rounded-[12px] border border-white/10 bg-white/[.04] px-5 py-3 text-sm font-semibold text-white transition hover:border-dot-green/40 hover:bg-dot-green/10 disabled:cursor-wait disabled:opacity-60 sm:w-fit">{loading ? 'Refreshing…' : 'Refresh data'}</button>
+      <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end"><div className="flex items-center gap-2"><span className="text-xs text-white/35">Reporting period</span><div className="flex rounded-[10px] border border-white/10 bg-white/[.03] p-1" role="group" aria-label="Reporting period">{[7, 30, 90].map((option) => <button key={option} type="button" aria-pressed={days === option} onClick={() => setDays(option)} className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold transition ${days === option ? 'bg-dot-green text-[#0d1010]' : 'text-white/45 hover:text-white'}`}>{option}d</button>)}</div></div><div className="flex items-center justify-end gap-3"><span className="text-xs text-white/30">{lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Not updated yet'}</span><button type="button" onClick={() => void load()} disabled={loading} className="w-full rounded-[12px] border border-white/10 bg-white/[.04] px-5 py-3 text-sm font-semibold text-white transition hover:border-dot-green/40 hover:bg-dot-green/10 disabled:cursor-wait disabled:opacity-60 sm:w-fit">{loading ? 'Refreshing…' : 'Refresh data'}</button>
     </div>
 
     {error && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-amber-300/20 bg-amber-300/10 px-4 py-3 text-sm text-amber-100"><span>{error}</span><button type="button" onClick={() => void load()} className="font-semibold text-dot-green">Retry</button></div>}
@@ -71,6 +74,6 @@ export default function AdminDashboardPage() {
       <section><p className="text-xs uppercase tracking-[0.2em] text-dot-green">System pulse</p><h2 className="mt-2 font-dot-brand text-3xl text-white">Live totals</h2><div className="mt-5 rounded-[18px] border border-white/10 bg-white/[0.03] p-5">{loading ? <div className="space-y-4 animate-pulse" aria-hidden="true">{[1,2,3,4].map((item) => <div key={item} className="h-12 rounded bg-white/[.04]"/>)}</div> : data && Object.entries(data.totals).map(([label, value], index) => <div key={label} className={`flex items-center justify-between py-4 ${index ? 'border-t border-white/10' : ''}`}><span className="text-sm capitalize text-white/50">{label}</span><span className="font-dot-brand text-2xl text-white">{number.format(value)}</span></div>)}</div></section>
     </div>
 
-    <section className="mt-8 grid gap-4 md:grid-cols-3"><Card className="border-dot-green/20 bg-gradient-to-br from-dot-green/10 to-white/[0.02] p-5"><p className="text-xs uppercase tracking-[0.18em] text-dot-green">Analytics events</p><p className="mt-5 text-2xl font-semibold text-white">{loading ? '—' : number.format(data?.totals.events ?? 0)}</p><p className="mt-2 text-sm leading-6 text-white/50">Recorded platform events during the selected 30-day period.</p></Card><Card className="border-white/10 p-5"><p className="text-xs uppercase tracking-[0.18em] text-dot-green">Content review</p><p className="mt-5 text-2xl font-semibold text-white">{loading ? '—' : number.format(contentReview)}</p><p className="mt-2 text-sm leading-6 text-white/50">Draft and in-review records currently requiring workflow attention.</p></Card><Card className="border-white/10 p-5"><p className="text-xs uppercase tracking-[0.18em] text-dot-green">Notifications</p><p className="mt-5 text-2xl font-semibold text-white">{loading ? '—' : number.format(failedNotifications)}</p><p className="mt-2 text-sm leading-6 text-white/50">Notifications currently reported with failed or error status.</p></Card></section>
+    <section className="mt-8 grid gap-4 md:grid-cols-3"><Card className="border-dot-green/20 bg-gradient-to-br from-dot-green/10 to-white/[0.02] p-5"><p className="text-xs uppercase tracking-[0.18em] text-dot-green">Analytics events</p><p className="mt-5 text-2xl font-semibold text-white">{loading ? '—' : number.format(data?.totals.events ?? 0)}</p><p className="mt-2 text-sm leading-6 text-white/50">Recorded platform events during the selected reporting period.</p></Card><Card className="border-white/10 p-5"><p className="text-xs uppercase tracking-[0.18em] text-dot-green">Content review</p><p className="mt-5 text-2xl font-semibold text-white">{loading ? '—' : number.format(contentReview)}</p><p className="mt-2 text-sm leading-6 text-white/50">Draft and in-review records currently requiring workflow attention.</p></Card><Card className="border-white/10 p-5"><p className="text-xs uppercase tracking-[0.18em] text-dot-green">Notifications</p><p className="mt-5 text-2xl font-semibold text-white">{loading ? '—' : number.format(failedNotifications)}</p><p className="mt-2 text-sm leading-6 text-white/50">Notifications currently reported with failed or error status.</p></Card></section>
   </div>;
 }
