@@ -5,29 +5,29 @@ import { AnalyticsTracker } from '@/components/analytics-tracker';
 
 const socialLinks = [
   {
-    label: 'X',
-    href: '#',
+    label: 'Facebook',
+    href: 'https://www.facebook.com/dottech_ke',
     icon: (
       <path d="M7 6h3.4l2.3 3.2L15.6 6H18l-4.1 4.6L18.3 17h-3.4l-2.6-3.7L9 17H6.6l4.5-5.1L7 6Zm2.2 1.2 6.3 8.6h.8L10 7.2h-.8Z" />
     ),
   },
   {
     label: 'WhatsApp',
-    href: '#',
+    href: 'https://wa.me/254784928788',
     icon: (
       <path d="M12 5.8a6.2 6.2 0 0 0-5.3 9.5L6 18l2.8-.7A6.2 6.2 0 1 0 12 5.8Zm0 1.3a4.9 4.9 0 0 1 4.1 7.5 4.9 4.9 0 0 1-6.9 1.5l-.3-.2-1.2.3.3-1.2-.2-.3A4.9 4.9 0 0 1 12 7.1Zm-2.1 2.6c-.1 0-.4.1-.5.3-.2.2-.6.6-.6 1.4s.6 1.6.7 1.7c.1.1 1.2 1.9 2.9 2.5 1.4.6 1.7.4 2 .4.3 0 1-.4 1.1-.8.2-.4.2-.7.1-.8l-.4-.2-1.1-.5c-.2-.1-.3-.1-.5.1l-.6.7c-.1.1-.2.2-.4.1-.2-.1-.8-.3-1.5-.9-.6-.5-.9-1.1-1-1.3-.1-.2 0-.3.1-.4l.3-.4c.1-.1.1-.2.2-.4.1-.1 0-.3 0-.4l-.5-1.1c-.1-.3-.2-.3-.3-.3Z" />
     ),
   },
   {
-    label: 'Facebook',
-    href: '#',
+    label: 'Instagram',
+    href: 'https://www.instagram.com/dottech_ke',
     icon: (
       <path d="M13.4 7.9H15V5.2c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.2H6.4v3h2.5V21h3.1v-6.7h2.5l.4-3H12V9.4c0-.9.2-1.5 1.4-1.5Z" />
     ),
   },
   {
-    label: 'YouTube',
-    href: '#',
+    label: 'TikTok',
+    href: 'https://www.tiktok.com/@dottech_ke',
     icon: (
       <path d="M19.4 8.2a2.4 2.4 0 0 0-1.7-1.7C16.2 6.1 12 6.1 12 6.1s-4.2 0-5.7.4a2.4 2.4 0 0 0-1.7 1.7 25 25 0 0 0 0 7.6 2.4 2.4 0 0 0 1.7 1.7c1.5.4 5.7.4 5.7.4s4.2 0 5.7-.4a2.4 2.4 0 0 0 1.7-1.7 25 25 0 0 0 0-7.6ZM10.5 14.5v-5l4.3 2.5-4.3 2.5Z" />
     ),
@@ -55,7 +55,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             </div>
             <div className="mt-8 flex gap-3" aria-label="Social media links">
               {socialLinks.map((social) => (
-                <a key={social.label} href={social.href} aria-label={`${social.label} social link coming soon`} className="group grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition duration-300 hover:-translate-y-1 hover:border-dot-green/50 hover:bg-dot-green/12 hover:text-dot-green hover:shadow-[0_0_24px_rgba(5,232,163,0.18)]">
+                <a key={social.label} href={social.href} target="_blank" rel="noreferrer" aria-label={`Dot Tech on ${social.label}`} className="group grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition duration-300 hover:-translate-y-1 hover:border-dot-green/50 hover:bg-dot-green/12 hover:text-dot-green hover:shadow-[0_0_24px_rgba(5,232,163,0.18)]">
                   <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 fill-current transition duration-300 group-hover:scale-110">{social.icon}</svg>
                 </a>
               ))}

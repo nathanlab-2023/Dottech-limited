@@ -10,8 +10,9 @@ const navItems = [
   { href: '/services', label: 'Services' },
   { href: '/solutions', label: 'Solutions' },
   { href: '/industries', label: 'Industries' },
+  { href: '/services/interior-design', label: 'Interior design' },
   { href: '/projects', label: 'Projects' },
-  { href: '/insights', label: 'Insights' },
+  { href: '/insights', label: 'Blog' },
   { href: '/resources', label: 'Resources' },
   { href: '/contact', label: 'Contact' },
 ];
