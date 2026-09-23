@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Button } from '@dottech/ui/button';
 
 const navItems = [
@@ -19,6 +20,14 @@ const navItems = [
 
 export function MarketingHeader() {
   const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuPanelRef = useRef<HTMLDivElement>(null);
+
+  const closeMenu = () => {
+    setIsOpen(false);
+    menuButtonRef.current?.focus();
+  };
 
   useEffect(() => {
     const handleResize = () => {
@@ -32,6 +41,22 @@ export function MarketingHeader() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeMenu();
+    };
+    const handlePointerDown = (event: PointerEvent) => {
+      if (menuPanelRef.current && !menuPanelRef.current.contains(event.target as Node) && !menuButtonRef.current?.contains(event.target as Node)) closeMenu();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [isOpen]);
+
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-dot-charcoal/70 shadow-[0_18px_70px_rgba(0,0,0,0.22)] backdrop-blur-2xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3 md:px-10 lg:px-12">
@@ -39,13 +64,13 @@ export function MarketingHeader() {
           <img
             src="/brand/dot-tech-logo.svg"
             alt="Dot Tech, One Partner. Complete Solutions"
-            className="h-14 w-auto max-w-[190px] origin-left object-contain transition duration-300 group-hover:drop-shadow-[0_0_18px_rgba(5,232,163,0.35)] sm:h-16 lg:h-[72px] lg:max-w-[230px]"
+            className="h-16 w-auto max-w-[220px] origin-left object-contain transition duration-300 group-hover:drop-shadow-[0_0_18px_rgba(5,232,163,0.35)] sm:h-20 lg:h-[88px] lg:max-w-[280px]"
           />
         </Link>
 
         <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 rounded-full border border-white/10 bg-white/[0.035] p-1 text-sm text-white/68 shadow-inner shadow-white/[0.03] lg:flex">
           {navItems.map((item) => (
-            <Link key={item.href} href={item.href} className="relative rounded-full px-3 py-2 transition duration-300 hover:bg-dot-green/10 hover:text-white hover:shadow-[0_0_22px_rgba(5,232,163,0.12)]">
+            <Link key={item.href} href={item.href} aria-current={pathname === item.href ? 'page' : undefined} className={`relative rounded-full px-3 py-2 transition duration-300 hover:bg-dot-green/10 hover:text-white hover:shadow-[0_0_22px_rgba(5,232,163,0.12)] ${pathname === item.href ? 'bg-dot-green/12 text-white' : ''}`}>
               <span>{item.label}</span>
             </Link>
           ))}
@@ -57,6 +82,7 @@ export function MarketingHeader() {
           </Link>
 
           <button
+            ref={menuButtonRef}
             type="button"
             aria-label="Toggle navigation menu"
             aria-expanded={isOpen}
@@ -81,21 +107,22 @@ export function MarketingHeader() {
       <div
         className={`overflow-hidden transition-all duration-300 lg:hidden ${isOpen ? 'max-h-[34rem] opacity-100' : 'max-h-0 opacity-0'}`}
       >
-        <div className="mx-4 mb-4 rounded-dot-lg border border-white/10 bg-dot-charcoal/95 p-3 shadow-[0_24px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+        <div ref={menuPanelRef} className="mx-4 mb-4 rounded-dot-lg border border-dot-green/20 bg-dot-charcoal/95 p-3 shadow-[0_24px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
           <nav className="grid gap-1" aria-label="Mobile navigation">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setIsOpen(false)}
-                className="rounded-dot-sm px-4 py-3 text-sm text-white/75 transition hover:bg-dot-green/10 hover:text-white"
+                onClick={closeMenu}
+                aria-current={pathname === item.href ? 'page' : undefined}
+                className={`rounded-dot-sm px-4 py-3 text-sm text-white/75 transition hover:bg-dot-green/10 hover:text-white ${pathname === item.href ? 'bg-dot-green/12 text-white' : ''}`}
               >
                 {item.label}
               </Link>
             ))}
             <Link
               href="/request-a-consultation"
-              onClick={() => setIsOpen(false)}
+              onClick={closeMenu}
               className="mt-2 rounded-dot-sm bg-dot-green px-4 py-3 text-center text-sm font-semibold text-dot-charcoal"
             >
               Request a consultation

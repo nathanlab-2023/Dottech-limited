@@ -44,9 +44,9 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
 
       <footer className="relative overflow-hidden border-t border-white/10 bg-[radial-gradient(circle_at_15%_0%,rgba(5,232,163,0.14),transparent_32%),linear-gradient(180deg,rgba(255,255,255,0.035),rgba(0,0,0,0.22))]">
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-dot-green/50 to-transparent" />
-        <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-[1.25fr_0.8fr_1fr] md:px-10 lg:px-12">
+        <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-[1.35fr_0.8fr_1fr] md:px-10 lg:px-12">
           <div>
-            <img src="/brand/dot-tech-logo.svg" alt="Dot Tech, One Partner. Complete Solutions" className="h-20 w-auto object-contain object-left transition duration-300 hover:drop-shadow-[0_0_18px_rgba(5,232,163,0.3)] sm:h-24" />
+            <img src="/brand/dot-tech-logo.svg" alt="Dot Tech, One Partner. Complete Solutions" className="h-28 w-auto max-w-[320px] object-contain object-left transition duration-300 hover:drop-shadow-[0_0_18px_rgba(5,232,163,0.3)] sm:h-32" />
             <p className="mt-5 max-w-md text-base leading-7 text-white/68">One Partner. Complete Solutions. We build resilient organizations through smart technology, secure operations and confident digital growth.</p>
             <div className="mt-7 flex flex-wrap gap-3 text-sm text-white/75">
               <span className="rounded-full border border-dot-green/30 bg-dot-green/10 px-3 py-1.5 shadow-[0_0_18px_rgba(5,232,163,0.08)]">Infrastructure</span>
@@ -60,6 +60,10 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
                 </a>
               ))}
             </div>
+            <a href="https://wa.me/254784928788" target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-3 rounded-dot-md border border-dot-green/35 bg-dot-green/10 px-4 py-3 text-sm font-semibold text-dot-green transition hover:-translate-y-0.5 hover:bg-dot-green/15">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-dot-green text-xs text-dot-charcoal" aria-hidden="true">W</span>
+              WhatsApp Dot Tech · 0784 928 788
+            </a>
           </div>
 
           <div>
@@ -70,6 +74,8 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
               <li><Link href="/solutions" className="transition hover:text-white">Solutions</Link></li>
               <li><Link href="/industries" className="transition hover:text-white">Industries</Link></li>
               <li><Link href="/projects" className="transition hover:text-white">Projects</Link></li>
+              <li><Link href="/insights" className="transition hover:text-white">Blog</Link></li>
+              <li><Link href="/services/interior-design" className="transition hover:text-white">Interior design</Link></li>
             </ul>
           </div>
 
@@ -85,7 +91,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             </ul>
           </div>
         </div>
-        <div className="border-t border-white/10 px-6 py-5 text-center text-xs text-white/45 md:px-10 lg:px-12">&copy; 2026 Dot Tech &middot; Designed by NEX101</div>
+        <div className="flex flex-col gap-3 border-t border-white/10 px-6 py-5 text-xs text-white/45 md:flex-row md:items-center md:justify-between md:px-10 lg:px-12"><span>&copy; {new Date().getFullYear()} Dot Tech · Designed by NEX101</span><div className="flex gap-4"><Link href="/privacy" className="transition hover:text-white">Privacy</Link><Link href="/accessibility" className="transition hover:text-white">Accessibility</Link></div></div>
       </footer>
     </div>
   );

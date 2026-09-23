@@ -139,7 +139,7 @@ export function AppSidebar({
               isExpanded ? "w-32" : "w-9",
             )}
           >
-            <img src="/brand/dot-tech-logo.svg" alt="Dot Tech CRM" className="h-10 w-auto max-w-none object-contain object-left" />
+            <img src="/brand/dot-tech-logo.svg" alt="Dot Tech CRM" className="h-14 w-auto max-w-none object-contain object-left" />
           </div>
 
           {/* App Name - visible when expanded, hidden when collapsed */}
