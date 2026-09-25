@@ -1,7 +1,22 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Card } from '@dottech/ui/card';
 import { SectionHeading } from '@dottech/ui/section-heading';
 import { getPublishedIndustries } from '@/lib/catalogue';
+
+export const metadata: Metadata = {
+  title: 'Business technology solutions by industry in Kenya',
+  description:
+    'Discover how Dot Tech supports hospitality, BFSI, government, enterprise, NGOs and growing businesses with tailored digital, infrastructure and operational solutions.',
+  keywords: [
+    'technology solutions by industry Kenya',
+    'business technology Kenya',
+    'digital transformation Kenya',
+    'cybersecurity for business Kenya',
+    'IT support for enterprises Kenya',
+  ],
+  alternates: { canonical: 'https://dottechlimited.com/industries' },
+};
 
 export const dynamic = 'force-dynamic';
 

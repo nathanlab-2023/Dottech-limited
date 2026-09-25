@@ -1,4 +1,4 @@
-const API_URL = process.env.API_URL ?? 'http://api:4000';
+const API_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
 export type PublicCaseStudy = {
   id: string;
@@ -41,10 +41,14 @@ function normalize(value: Record<string, unknown>): PublicCaseStudy {
 }
 
 export async function getPublishedCaseStudies() {
-  const response = await fetch(`${API_URL}/v1/content/published?type=CASE_STUDY&limit=20`, { next: { revalidate: 60 } });
-  if (!response.ok) return [];
-  const payload = await response.json() as { items?: unknown };
-  return Array.isArray(payload.items) ? payload.items.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object').map(normalize) : [];
+  try {
+    const response = await fetch(`${API_URL}/v1/content/published?type=CASE_STUDY&limit=20`, { next: { revalidate: 60 } });
+    if (!response.ok) return [];
+    const payload = await response.json() as { items?: unknown };
+    return Array.isArray(payload.items) ? payload.items.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object').map(normalize) : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function getPublishedCaseStudyBySlug(slug: string) {

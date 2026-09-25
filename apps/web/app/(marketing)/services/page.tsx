@@ -1,8 +1,24 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Button } from '@dottech/ui/button';
 import { Card } from '@dottech/ui/card';
 import { SectionHeading } from '@dottech/ui/section-heading';
 import { getPublishedServices } from '@/lib/catalogue';
+
+export const metadata: Metadata = {
+  title: 'Technology services for infrastructure, cybersecurity and digital growth in Kenya',
+  description:
+    'Explore Dot Tech technology services for infrastructure, cybersecurity, software, AI, interior design, smart workplace systems and business transformation in Kenya.',
+  keywords: [
+    'IT services Kenya',
+    'cybersecurity services Kenya',
+    'network infrastructure Kenya',
+    'software solutions Kenya',
+    'AI consulting Kenya',
+    'smart workplace design Kenya',
+  ],
+  alternates: { canonical: '/services' },
+};
 
 export const dynamic = 'force-dynamic';
 

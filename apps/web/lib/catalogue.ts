@@ -1,4 +1,4 @@
-const API_URL = process.env.API_URL ?? 'http://api:4000';
+const API_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
 export type PublicIndustry = {
   id: string;
@@ -55,11 +55,15 @@ function normalizeService(value: Record<string, unknown>): PublicService {
 }
 
 async function fetchCatalogue<T>(path: string, normalize: (value: Record<string, unknown>) => T): Promise<T[]> {
-  const response = await fetch(`${API_URL}${path}`, { cache: 'no-store' });
-  if (!response.ok) throw new Error(`Catalogue API returned ${response.status} for ${path}.`);
-  const payload = (await response.json()) as { items?: unknown };
-  if (!Array.isArray(payload.items)) throw new Error(`Catalogue API returned an invalid response for ${path}.`);
-  return payload.items.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object').map(normalize);
+  try {
+    const response = await fetch(`${API_URL}${path}`, { cache: 'no-store' });
+    if (!response.ok) return [];
+    const payload = (await response.json()) as { items?: unknown };
+    if (!Array.isArray(payload.items)) return [];
+    return payload.items.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object').map(normalize);
+  } catch {
+    return [];
+  }
 }
 
 export function getPublishedServices() { return fetchCatalogue('/v1/services', normalizeService); }

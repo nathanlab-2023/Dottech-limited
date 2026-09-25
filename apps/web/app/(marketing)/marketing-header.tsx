@@ -59,13 +59,13 @@ export function MarketingHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-dot-charcoal/70 shadow-[0_18px_70px_rgba(0,0,0,0.22)] backdrop-blur-2xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3 md:px-10 lg:px-12">
-        <Link href="/" className="group flex min-w-[150px] shrink-0 items-center gap-3 transition duration-300" aria-label="Dot Tech home">
-          <div className="flex items-center justify-center rounded-[12px] border border-white/10 bg-white p-2 shadow-[0_10px_30px_rgba(0,0,0,0.12)]">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 md:px-10 lg:px-12">
+        <Link href="/" className="group flex min-w-0 shrink-0 items-center gap-3 transition duration-300" aria-label="Dot Tech home">
+          <div className="flex items-center justify-center rounded-[12px] border border-white/10 bg-white p-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.12)] sm:p-2">
             <img
               src="/brand/dot-tech-logo-light.jpg"
               alt="Dot Tech, One Partner. Complete Solutions"
-              className="h-12 w-auto max-w-[190px] origin-left object-contain transition duration-300 group-hover:drop-shadow-[0_0_18px_rgba(5,232,163,0.35)] sm:h-14 lg:h-[54px] lg:max-w-[240px]"
+              className="h-9 w-auto max-w-[128px] origin-left object-contain transition duration-300 group-hover:drop-shadow-[0_0_18px_rgba(5,232,163,0.35)] sm:h-11 sm:max-w-[150px] lg:h-[54px] lg:max-w-[240px]"
             />
           </div>
         </Link>

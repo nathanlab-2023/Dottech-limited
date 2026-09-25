@@ -25,8 +25,31 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Creato Display";
+  src: url("/fonts/creato-display/CreatoDisplay-ExtraBold.otf") format("opentype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
+}
+
+.text-xs,
+.uppercase,
+small,
+label,
+[class*="eyebrow"],
+[class*="kicker"],
+[class*="label"],
+[data-slot="eyebrow"],
+[data-slot="micro-headline"] {
+  font-family: "Creato Display", "Segoe UI", sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 @keyframes revealUp {
@@ -71,14 +94,29 @@
 html {
   background: #171919;
   scroll-behavior: smooth;
+  overflow-x: hidden;
+  width: 100%;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
   background: #171919;
   color: #ffffff;
   font-family: var(--font-dot-ui);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+a,
+button,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
 }
 
 * {
