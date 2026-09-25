@@ -96,7 +96,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
       <section className="relative overflow-hidden border-b border-white/10">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(5,232,163,0.16),transparent_38%)]" />
         <div className={`relative mx-auto max-w-7xl px-6 py-16 md:px-10 md:py-24 lg:px-12 ${heroImage ? 'grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]' : ''}`}>
-          <div>
+          <div className="min-w-0">
             <Link href="/services" className="text-sm text-dot-green">← All services</Link>
             <p className="mt-8 text-xs font-semibold uppercase tracking-[0.28em] text-dot-green">Service {service.number}</p>
             <h1 className="mt-5 max-w-4xl font-dot-brand text-5xl leading-[0.95] md:text-7xl">{service.title}</h1>

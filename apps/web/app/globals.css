@@ -174,6 +174,20 @@ label,
   }
 }
 
+/* Westland is a wide display face; long single words (e.g. "Transformation",
+   "multidisciplinary") only fit without mid-word breaks below this width. */
+@media (max-width: 480px) {
+  h1.font-dot-brand {
+    font-size: 1.5rem;
+    line-height: 1.3;
+  }
+
+  h2.font-dot-brand {
+    font-size: 1.375rem;
+    line-height: 1.3;
+  }
+}
+
 html {
   background: #171919;
   scroll-behavior: smooth;
