@@ -91,6 +91,62 @@ label,
   animation: pulseGlow 3.2s ease-in-out infinite;
 }
 
+.hero-glow + div {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-glow + div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(5, 232, 163, 0.95) 0 2px, transparent 3px),
+    radial-gradient(circle at 38% 46%, rgba(5, 232, 163, 0.85) 0 2px, transparent 3px),
+    radial-gradient(circle at 67% 28%, rgba(5, 232, 163, 0.9) 0 2px, transparent 3px),
+    radial-gradient(circle at 50% 76%, rgba(5, 232, 163, 0.8) 0 2px, transparent 3px),
+    radial-gradient(circle at 82% 40%, rgba(5, 232, 163, 0.8) 0 2px, transparent 3px),
+    linear-gradient(148deg, transparent 39.5%, rgba(5, 232, 163, 0.26) 39.8%, rgba(5, 232, 163, 0.26) 40.2%, transparent 40.5%),
+    linear-gradient(25deg, transparent 49.5%, rgba(5, 232, 163, 0.2) 49.8%, rgba(5, 232, 163, 0.2) 50.2%, transparent 50.5%);
+  animation: networkPulse 5s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+
+.hero-glow + div::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  z-index: 1;
+  border: 1px solid rgba(5, 232, 163, 0.14);
+  border-radius: 999px;
+  pointer-events: none;
+  animation: pulseRing 4s ease-in-out infinite;
+}
+
+@keyframes networkPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes pulseRing {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
 html {
   background: #171919;
   scroll-behavior: smooth;
