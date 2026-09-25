@@ -61,11 +61,13 @@ export function MarketingHeader() {
     <header className="sticky top-0 z-50 border-b border-white/10 bg-dot-charcoal/70 shadow-[0_18px_70px_rgba(0,0,0,0.22)] backdrop-blur-2xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3 md:px-10 lg:px-12">
         <Link href="/" className="group flex min-w-[150px] shrink-0 items-center gap-3 transition duration-300" aria-label="Dot Tech home">
-          <img
-            src="/brand/dot-tech-logo.svg"
-            alt="Dot Tech, One Partner. Complete Solutions"
-            className="h-16 w-auto max-w-[220px] origin-left object-contain transition duration-300 group-hover:drop-shadow-[0_0_18px_rgba(5,232,163,0.35)] sm:h-20 lg:h-[88px] lg:max-w-[280px]"
-          />
+          <div className="flex items-center justify-center rounded-[12px] border border-white/10 bg-white p-2 shadow-[0_10px_30px_rgba(0,0,0,0.12)]">
+            <img
+              src="/brand/dot-tech-logo-light.jpg"
+              alt="Dot Tech, One Partner. Complete Solutions"
+              className="h-12 w-auto max-w-[190px] origin-left object-contain transition duration-300 group-hover:drop-shadow-[0_0_18px_rgba(5,232,163,0.35)] sm:h-14 lg:h-[54px] lg:max-w-[240px]"
+            />
+          </div>
         </Link>
 
         <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 rounded-full border border-white/10 bg-white/[0.035] p-1 text-sm text-white/68 shadow-inner shadow-white/[0.03] lg:flex">

@@ -46,7 +46,9 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-dot-green/50 to-transparent" />
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-[1.35fr_0.8fr_1fr] md:px-10 lg:px-12">
           <div>
-            <img src="/brand/dot-tech-logo.svg" alt="Dot Tech, One Partner. Complete Solutions" className="h-28 w-auto max-w-[320px] object-contain object-left transition duration-300 hover:drop-shadow-[0_0_18px_rgba(5,232,163,0.3)] sm:h-32" />
+            <div className="inline-flex items-center justify-center rounded-[16px] border border-white/10 bg-white p-3 shadow-[0_20px_60px_rgba(0,0,0,0.20)]">
+              <img src="/brand/dot-tech-logo-light.jpg" alt="Dot Tech, One Partner. Complete Solutions" className="h-20 w-auto max-w-[270px] object-contain object-left transition duration-300 hover:drop-shadow-[0_0_18px_rgba(5,232,163,0.3)] sm:h-24" />
+            </div>
             <p className="mt-5 max-w-md text-base leading-7 text-white/68">One Partner. Complete Solutions. We build resilient organizations through smart technology, secure operations and confident digital growth.</p>
             <div className="mt-7 flex flex-wrap gap-3 text-sm text-white/75">
               <span className="rounded-full border border-dot-green/30 bg-dot-green/10 px-3 py-1.5 shadow-[0_0_18px_rgba(5,232,163,0.08)]">Infrastructure</span>

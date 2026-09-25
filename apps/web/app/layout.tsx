@@ -5,9 +5,9 @@ export const metadata = {
   title: "Dot Tech",
   description: "One Partner. Complete Solutions.",
   icons: {
-    icon: "/brand/dot-tech-logo.svg",
-    shortcut: "/brand/dot-tech-mark.svg",
-    apple: "/brand/dot-tech-mark.svg",
+    icon: "/brand/dottech-favicon.png",
+    shortcut: "/brand/dottech-favicon.png",
+    apple: "/brand/dottech-favicon.png",
   },
 };
 

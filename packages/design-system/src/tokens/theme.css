@@ -17,8 +17,8 @@
   --spacing-dot-4: 32px;
   --spacing-dot-5: 48px;
   --spacing-dot-6: 64px;
-  --font-dot-brand: "Westland", ui-sans-serif, system-ui, sans-serif;
-  --font-dot-ui: "Creato Display", ui-sans-serif, system-ui, sans-serif;
+  --font-dot-brand: "Westland", "Segoe UI", sans-serif;
+  --font-dot-ui: "Creato Display", "Segoe UI", sans-serif;
   --shadow-dot-soft: 0 20px 60px rgb(0 0 0 / 0.12);
   --shadow-dot-glow: 0 0 40px rgb(5 232 163 / 0.24);
   --ease-dot: cubic-bezier(0.2, 0.8, 0.2, 1);

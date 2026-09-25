@@ -3,6 +3,28 @@
 @source "../";
 @source "../../../packages/ui/src";
 
+@font-face {
+  font-family: "Westland";
+  src: url("/fonts/westland/Westland.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Creato Display";
+  src: url("/fonts/creato-display/CreatoDisplay-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Creato Display";
+  src: url("/fonts/creato-display/CreatoDisplay-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
 }
