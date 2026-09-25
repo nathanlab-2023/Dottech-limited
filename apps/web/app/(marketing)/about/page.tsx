@@ -17,11 +17,17 @@ const milestones = [
 export default function AboutPage() {
   return (
     <main className="bg-dot-charcoal text-white">
-      <section className="mx-auto max-w-7xl px-6 py-20 md:px-10 lg:px-12">
-        <div className="max-w-3xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-dot-green">About Dot Tech</p>
-          <h1 className="mt-6 font-dot-brand text-5xl leading-none text-white md:text-6xl">Technology transformation built around people, process and performance.</h1>
-          <p className="mt-5 max-w-2xl text-lg leading-8 text-white/70">Dot Tech works with organizations that need more than a vendor relationship. We bring the strategic insight, operational understanding and technical depth to guide meaningful digital change.</p>
+      <section className="mx-auto max-w-7xl px-6 py-16 md:px-10 md:py-20 lg:px-12">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="max-w-3xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-dot-green">About Dot Tech</p>
+            <h1 className="mt-6 font-dot-brand text-5xl leading-none text-white md:text-6xl">Technology transformation built around people, process and performance.</h1>
+            <p className="mt-5 max-w-2xl text-lg leading-8 text-white/70">Dot Tech works with organizations that need more than a vendor relationship. We bring the strategic insight, operational understanding and technical depth to guide meaningful digital change.</p>
+          </div>
+          <figure className="relative aspect-[4/3] overflow-hidden rounded-dot-xl border border-white/10 bg-black/20">
+            <img src="/images/hero-people-office.jpg" alt="People collaborating in a modern technology-enabled workplace" className="h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-dot-charcoal/55 via-transparent to-transparent" />
+          </figure>
         </div>
       </section>
 
