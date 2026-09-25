@@ -147,6 +147,14 @@ label,
   }
 }
 
+@media (max-width: 767px) {
+  h1.font-dot-brand,
+  h2.font-dot-brand,
+  h3.font-dot-brand {
+    line-height: 1.18;
+  }
+}
+
 html {
   background: #171919;
   scroll-behavior: smooth;
