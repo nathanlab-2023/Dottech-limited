@@ -87,7 +87,7 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
               <li><Link href="/contact" className="transition hover:text-white">Contact</Link></li>
               <li><Link href="/request-a-consultation" className="transition hover:text-white">Consultation</Link></li>
               <li><Link href="/resources" className="transition hover:text-white">Resources</Link></li>
-              <li><span className="text-white/45">Email:</span> <a href="mailto:hello@dottech.com" className="transition hover:text-white">hello@dottech.com</a></li>
+              <li><span className="text-white/45">Email:</span> <a href="mailto:info@dottechlimited.com" className="transition hover:text-white">info@dottechlimited.com</a></li>
               <li><span className="text-white/45">Mobile:</span> <a href="tel:+254795553002" className="transition hover:text-white">0795 553 002</a> / <a href="tel:+254784928788" className="transition hover:text-white">0784 928 788</a></li>
               <li className="max-w-xs leading-6"><span className="text-white/45">Location:</span> AACC, Waiyaki Way, 4th Floor, Nairobi</li>
             </ul>
