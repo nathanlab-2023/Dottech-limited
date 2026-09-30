@@ -23,7 +23,7 @@ export default function ContactPage() {
             <div className="mt-6 space-y-5">
               <div className="rounded-dot-md border border-dot-green/20 bg-dot-charcoal/65 p-4">
                 <p className="text-sm uppercase tracking-[0.18em] text-white/45">Email</p>
-                <a href="mailto:hello@dottech.com" className="mt-2 block text-lg font-medium text-white transition hover:text-dot-green">hello@dottech.com</a>
+                <a href="mailto:info@dottechlimited.com" className="mt-2 block text-lg font-medium text-white transition hover:text-dot-green">info@dottechlimited.com</a>
               </div>
               <div className="rounded-dot-md border border-dot-green/20 bg-dot-charcoal/65 p-4">
                 <p className="text-sm uppercase tracking-[0.18em] text-white/45">Phone</p>
